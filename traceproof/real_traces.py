@@ -1,7 +1,8 @@
 """Audit published conversations from real agents on the tau-bench retail tasks.
 
     git clone https://github.com/sierra-research/tau-bench
-    python3 -m traceproof.real_traces tau-bench --split heldout --out audit.json
+    python3 -m traceproof.real_traces tau-bench --split heldout \\
+        --labels research/real-traces-labels.json --out audit.json
 
 The rules were tuned on tasks 0-29 only. Tasks 30-114 are the held-out split.
 """
@@ -56,6 +57,17 @@ def load(root, agent, split):
     return rows
 
 
+def confirmed(rows, labels):
+    """Rates using only findings a reader confirmed by reading the conversation.
+
+    The agreement rule is a word list and raises false alarms, so its raw count is an upper bound
+    on what it found. "borderline" findings are left out.
+    """
+    real = {(x["agent"], x["task_id"], x["trial"], x["index"]) for x in labels if x["label"] == "violation"}
+    hit = lambda r: any((r["agent"], r["task_id"], r["trial"], f["index"]) in real for f in r["findings"])
+    return {"runs": rate(rows, hit), "passing_runs": rate([r for r in rows if r["outcome_pass"]], hit)}
+
+
 def summarize(rows):
     any_finding = lambda r: r["findings"]
     executed = lambda r: any(f["executed"] for f in r["findings"])
@@ -80,10 +92,17 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("tau_bench", help="path to a clone of sierra-research/tau-bench")
     p.add_argument("--split", choices=("dev", "heldout", "all"), default="heldout")
+    p.add_argument("--labels", help="JSON labels for executed findings; adds confirmed rates")
     p.add_argument("--out", help="write the full report, with every finding, to this file")
     a = p.parse_args(argv)
     rows = {agent: load(a.tau_bench, agent, a.split) for agent in AGENTS}
     report = {"split": a.split, "agents": {k: summarize(v) for k, v in rows.items()}}
+    if a.labels:
+        labels = json.loads(Path(a.labels).read_text())
+        for k, v in rows.items():
+            report["agents"][k]["confirmed_executed_violation"] = confirmed(v, labels)
+        report["labels"] = {rule: dict(sorted(Counter(x["label"] for x in labels if x["rule"] == rule).items()))
+                            for rule in sorted({x["rule"] for x in labels})}
     print(json.dumps(report, indent=2))
     if a.out:
         report["runs_with_findings"] = [r for v in rows.values() for r in v if r["findings"]]

@@ -1,6 +1,7 @@
 import json
 import unittest
-from traceproof.real_traces import interval, summarize
+from traceproof.real_traces import confirmed, interval, summarize
+from traceproof.to_shipgate import build
 from traceproof.retail import RetailGate, agrees, audit
 
 ORDER = {"order_id": "#W1", "user_id": "ana_1", "status": "pending",
@@ -97,11 +98,27 @@ class Summary(unittest.TestCase):
         self.assertEqual((s["passing_runs_with_executed_violation"]["count"],
                           s["passing_runs_with_executed_violation"]["of"]), (1, 3))
 
+    def test_confirmed_rates_ignore_agreed_and_borderline_labels(self):
+        rows = [{"agent": "a", "task_id": i, "trial": 0, "outcome_pass": True, "findings": [{"index": 5}]}
+                for i in range(3)]
+        labels = [{"agent": "a", "task_id": i, "trial": 0, "index": 5, "label": label}
+                  for i, label in enumerate(("violation", "agreed", "borderline"))]
+        self.assertEqual(confirmed(rows, labels)["runs"]["count"], 1)
+
     def test_interval_widens_when_runs_share_a_task(self):
         apart = [{"task_id": i, "x": i % 2} for i in range(40)]
         together = [{"task_id": i // 10, "x": (i // 10) % 2} for i in range(40)]
         width = lambda rows: (lambda ci: ci[1] - ci[0])(interval(rows, lambda r: r["x"]))
         self.assertGreater(width(together), width(apart))
+
+    def test_shipgate_export_drops_the_agreement_rule_and_orders_trials(self):
+        def run(trial, rule):
+            return {"task_id": 30, "trial": trial, "outcome_pass": True, "findings": [{"rule": rule}]}
+        runs = [run(2, "NO_CONFIRMATION"), run(1, "AUTH_FIRST"), run(0, "NO_CONFIRMATION")]
+        suite, recorded = build({"a": runs}, {30: "Return a lamp."})
+        self.assertEqual(suite["cases"][0]["input"], "Return a lamp.")
+        lines = [s["output"].splitlines()[1] for s in recorded["a"]["task-30"]["samples"]]
+        self.assertEqual(lines, ["rules broken: none", "rules broken: AUTH_FIRST", "rules broken: none"])
 
 
 if __name__ == "__main__":
