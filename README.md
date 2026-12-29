@@ -1,4 +1,4 @@
-# TraceProof
+# Trace
 
 **Audit the actions, not just the answer.** A research prototype for verifying AI agent tool calls before side effects happen.
 
@@ -72,9 +72,51 @@ Offline replay: trusted task + attempted events -> findings + CLI exit status
 
 See the JSON files in `examples/`. The task defines a single tenant, ticket, recipient and exact authorized refund amount in cents. Each event has an actor, action and args. Supported actions are read, approve, refund and send. The authorization boundary must derive actor identity from the trusted host (e.g., authenticated approval service), never from an LLM's string or user-provided JSON. The CLI assumes the input task and event provenance are trusted, and does not authenticate them. A PASS only means no recorded event violated the implemented policy, not that a task completed or that an incomplete log is safe. Completion is reported separately.
 
+## Durable execution prototype (v0.2)
+
+**Agent tool safety across restarts, uncertainty and concurrent attempts.** This version includes a reusable, standard-library-only SQLite ledger and a provider adapter contract. It preserves one reservation per workflow and action, caches confirmed success, refuses conflicting requests for the same effect, and holds uncertain outcomes until the trusted host reconciles them. It never retries a potentially executed effect simply because a timeout expired.
+
+```sh
+python3 -m examples.durable_agent
+python3 -m traceproof.durability_experiment --runs 20 --out durability.json
+```
+
+### Process-crash experiment
+
+| Scenario | Passed |
+|---|---:|
+| Restart with duplicate request | 20/20 |
+| Process exits before mock effect | 20/20 |
+| Process exits after mock effect | 20/20 |
+| Confirmed failure, then retry | 20/20 |
+| Concurrent workers | 20/20 |
+
+100/100 synthetic cases finished with exactly one independently persisted mock refund each. In the restart-only comparison, the original in-memory gate executed 40 mock refunds across 20 workflows, while the durable ledger executed 20. Two scenario families use actual subprocess termination (40 cases); the remaining cases use live SQLite state transitions or concurrent threads. These results demonstrate the tested failure modes under controlled conditions, not guaranteed exactly-once external execution. See [method and report](research/DURABILITY-002.md) and [results JSON](research/durability-results.json).
+
+### Integrate into a toy agent
+
+```python
+from traceproof.ledger import Ledger, Outcome
+
+ledger = Ledger("actions.sqlite")
+# task and approval come from the authenticated host, not model text.
+ledger.register(workflow_id, task)
+ledger.authorize(workflow_id, trusted_approval)
+
+def adapter(action, args, stable_provider_key):
+    # Call your permitted sandbox provider with stable_provider_key.
+    # Translate its authoritative response into a status and receipt.
+    return Outcome("failed", "demo: confirmed no effect")
+
+result = ledger.execute(workflow_id, requested_event, adapter)
+# Only the reservation owner calls the adapter. A held result needs reconciliation.
+```
+
+The adapter must differentiate confirmed no-effect failures from uncertain outcomes. Never interpret a generic HTTP timeout as a confirmed failure. For `held` results, confirm the prior worker is stopped and query the provider using the stored key; use `reconcile` only with authoritative evidence. No real external tool calls are included.
+
 ## Production gaps
 
-No actual payment/email/customer API integration, authentication, signed trace, distributed transactions, concurrency, semantic message safety or arbitrary workflow configuration. The current gate reserves state at inspection time; a real integration must reserve and execute atomically or reconcile a failed external call. Durable idempotency and exactly-once behavior need backend support. The mock logs all attempted actions; an application that bypasses interception can escape this prototype. Never use this prototype to authorize real payments or messages.
+No actual payment/email/customer API integration, authentication, signed trace, distributed transactions, semantic message safety or arbitrary workflow configuration. The durable ledger now serializes reservations within a single SQLite database, but cannot atomically commit effects at external providers. Provider idempotency and authoritative reconciliation remain necessary. Multiple workflow IDs can still refer to the same business action; the trusted host must bind stable IDs to business operations. Applications that bypass interception can escape this prototype. Never use this prototype to authorize real payments or messages.
 
 ## Road to demonstrated impact
 
@@ -83,8 +125,6 @@ No actual payment/email/customer API integration, authentication, signed trace, 
 3. Run outcome-only, trace-only and combined checks. Record false positives, misses, latency, and where human intervention was needed.
 4. Publish a reproducible report including all failures, exact setup, limitations and a synthetic substitute for any confidential traces. Seek permission before naming adopters.
 5. If useful, add a small adapter for their framework and collect a verified adoption signal (merged PR, issue, independent reproduction, or written feedback).
-
-See MENTORSHIP.md for the implementation learning path and résumé guidance.
 
 ## Follow-up audit
 

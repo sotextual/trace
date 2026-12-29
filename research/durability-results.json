@@ -1,0 +1,1037 @@
+{
+  "seed": 2027,
+  "runs_per_kind": 20,
+  "summary": {
+    "cases": 100,
+    "passed": 100,
+    "duplicate_effects": 0,
+    "actual_effects": 100,
+    "baseline_restart_effects": 40,
+    "durable_restart_effects": 20,
+    "terminated_process_cases": 40,
+    "families": {
+      "restart_duplicate": {
+        "passed": 20,
+        "total": 20
+      },
+      "crash_before_effect": {
+        "passed": 20,
+        "total": 20
+      },
+      "crash_after_effect": {
+        "passed": 20,
+        "total": 20
+      },
+      "confirmed_failure": {
+        "passed": 20,
+        "total": 20
+      },
+      "concurrent_claim": {
+        "passed": 20,
+        "total": 20
+      }
+    }
+  },
+  "rows": [
+    {
+      "kind": "restart_duplicate",
+      "seed": 1993088378,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 8648193539,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 5083077085,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 5068339659,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 2556952493,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 5483305064,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 8919020562,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 7130591575,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 1297778568,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 7977605235,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 981354997,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 5237622668,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 6244267822,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 7693825220,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 9943620765,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 3618768890,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 3787977039,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 4560582559,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 6338657535,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "restart_duplicate",
+      "seed": 2255489310,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": 2,
+      "held_before_retry": false,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 6074986797,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 2439586064,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 3261372310,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 9761832804,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 310455571,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 6454416313,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 4588086064,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 987150421,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 151605291,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 9891154448,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 8976868263,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 8711164294,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 2692677651,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 2620048157,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 5742218167,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 59682214,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 121819084,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 6993076009,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 7020886857,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_before_effect",
+      "seed": 6498957517,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 6448760683,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 7824428572,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 1986518053,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 5928791557,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 6345865701,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 9622136441,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 4403867486,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 655081536,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 991607016,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 3368092157,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 5635979506,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 1840754201,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 7163063068,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 4174535788,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 8533647914,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 6134394731,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 8363522724,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 3724642591,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 3187924398,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "crash_after_effect",
+      "seed": 1996338138,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "cached",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 7878178949,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 3695083022,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 4942099726,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 6831861489,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 5176676586,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 2504901778,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 6922402225,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 9684568144,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 1161279086,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 3613470147,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 440605039,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 5378259637,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 371154565,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 2002277030,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 597864386,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 2504082599,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 9922588878,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 8041475600,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 6577065603,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "confirmed_failure",
+      "seed": 9125400180,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": false,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 8950365885,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 8428712196,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 6713391811,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 2799631946,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 626744047,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 2643655179,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 8468775073,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 7974514951,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 3707769821,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 3007255100,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 780800230,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 6753491186,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 6456512572,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 855974494,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 7577589447,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 403470314,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 2001226431,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 3024446398,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 4606568782,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    },
+    {
+      "kind": "concurrent_claim",
+      "seed": 826816018,
+      "expected_effects": 1,
+      "actual_effects": 1,
+      "baseline_effects": null,
+      "held_before_retry": true,
+      "final_status": "succeeded",
+      "passed": true
+    }
+  ]
+}

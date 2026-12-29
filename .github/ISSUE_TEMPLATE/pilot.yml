@@ -1,0 +1,34 @@
+name: Independent synthetic pilot
+description: Report a reproduction or evaluate the ledger with your own sandbox scenarios.
+title: "[Pilot]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic data only. Do not include credentials, production traces or customer data. Trace is a research prototype and must not authorize real payments/messages.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment and Trace commit
+      placeholder: macOS/Linux, Python version, commit SHA
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Scenario and expected policy
+      description: Define the expected result before running the verifier. Include a minimal synthetic reproduction.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Observed results
+      description: Include baseline and guarded effect counts if available, safe completion, false denials, held cases, and any failures.
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Integration feedback
+      description: Where did the host/adapter contract help or fail? What would prevent you using it in a sandbox?
