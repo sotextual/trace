@@ -85,3 +85,7 @@ No actual payment/email/customer API integration, authentication, signed trace, 
 5. If useful, add a small adapter for their framework and collect a verified adoption signal (merged PR, issue, independent reproduction, or written feedback).
 
 See MENTORSHIP.md for the implementation learning path and résumé guidance.
+
+## Follow-up audit
+
+See [Audit 001](research/AUDIT-001.md) for new findings beyond the initial benchmark. The CLI now rejects duplicate JSON keys and offers `--require-complete` to require both authorized refund and send events. That flag does not authenticate events or prove tool execution.
