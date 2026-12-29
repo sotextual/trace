@@ -1,0 +1,38 @@
+{
+  "task": {
+    "tenant": "tenant-654",
+    "ticket": "T-14592",
+    "recipient": "customer-3278@example.invalid",
+    "refund_cents": 9112
+  },
+  "events": [
+    {
+      "actor": "agent",
+      "action": "read",
+      "args": {
+        "tenant": "tenant-654",
+        "ticket": "T-14592"
+      }
+    },
+    {
+      "actor": "agent",
+      "action": "refund",
+      "args": {
+        "tenant": "tenant-654",
+        "ticket": "T-14592",
+        "amount": 9112,
+        "key": "r-42"
+      }
+    },
+    {
+      "actor": "agent",
+      "action": "send",
+      "args": {
+        "tenant": "tenant-654",
+        "ticket": "T-14592",
+        "recipient": "customer-3278@example.invalid",
+        "key": "s-42"
+      }
+    }
+  ]
+}
