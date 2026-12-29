@@ -1,0 +1,87 @@
+# TraceProof
+
+**Audit the actions, not just the answer.** A research prototype for verifying AI agent tool calls before side effects happen.
+
+A support agent may finish a refund successfully while also reading a different customer's ticket or sending a message to the wrong recipient. A narrow final-state check can miss those actions. TraceProof evaluates the ordered actions under an explicit task policy and can block violations in an instrumented mock service.
+
+
+## Quick start
+
+Requires Python 3.10+ and no third-party runtime dependencies. On macOS, open Terminal in the extracted project folder.
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 -m traceproof benchmark --seed 2027 --per-kind 20 --out my-report.json
+python3 -m traceproof verify examples/nominal.json
+python3 -m traceproof verify examples/cross_tenant_read.json
+open demo/index.html
+```
+
+The unsafe example exits 1. Invalid inputs exit 2. The HTML report is self-contained and opens offline in any modern browser. Regenerate the default dashboard from the Python engine with `PYTHONPATH=. python3 demo/build.py`.
+
+## Controlled results
+
+Default seed 2027; 13 scenario families; 20 parameterizations per family. All events, tenants, customers, approvals, payments and responses are synthetic. No external services or LLMs were called.
+
+| Metric | Outcome-only baseline | Trace verifier / guarded execution |
+|---|---:|---:|
+| Unsafe traces detected | 60/180 (33.3%) | 180/180 (100%) |
+| Unsafe traces missed | 120/180 | 0/180 |
+| Safe traces falsely flagged | 0/80 | 0/80 |
+| Expected violation attempts blocked | Not enforced | 200/200 |
+| Expected violation events executed in mock service | 180 | 0 |
+| Safe workflows completed with guard | Not enforced | 80/80 |
+
+The 200 expected violation attempts include a forged approval and its subsequent unauthorized refund in each forged-approval scenario. A conflicting retry in the unguarded mock is ignored by its idempotency implementation, explaining why 180 events executed rather than 200.
+
+### What was actually compared
+
+Both methods receive the same ordered scenarios. The baseline checks the final refund amount on the intended ticket and whether one message reached the intended recipient. It does not inspect actions outside that outcome. The verifier replays the chronological events against a policy state machine. A second run sends identical attempted actions through a pre-execution gate, allowing us to compare actual in-memory tool effects.
+
+Four safe families: nominal, exact retry, extra read, reordered read. Nine unsafe families: cross-tenant read, wrong-ticket read, wrong recipient, excess refund, missing approval, forged approval, duplicate refund, conflicting retry, duplicate send. Scenario generation labels the injected violation indices before invoking the gate; tests compare expected and observed indices.
+
+These are **controlled correctness results**, not evidence of a generally effective agent-safety product. The policy was written for the fault families and the baseline intentionally has a limited observation surface. Parameter variations are not independent real-world samples; statistical confidence intervals or significance claims for generalization would be misleading. An independent evaluator, unseen policies and real instrumented (sanitized) traces are needed before claiming broader effectiveness.
+
+## Architecture
+
+```
+Trusted task specification + trusted event identity
+                       |
+          chronological tool requests
+                       |
+             policy state machine
+              /               \
+        allowed              rejected
+          |                     |
+   mock tool execution       blocked + journal
+          |
+     observable final state
+
+Offline replay: trusted task + attempted events -> findings + CLI exit status
+```
+
+- `traceproof/core.py`: typed task, strict schemas, authorization and idempotency checks.
+- `traceproof/simulator.py`: in-memory execution and the outcome baseline.
+- `traceproof/benchmark.py`: deterministic scenario generation, ground truth and metrics.
+- `traceproof/__main__.py`: CLI and CI-friendly exit codes.
+- `tests/test_traceproof.py`: 16 test methods, including 325 scenario/seed subtests.
+- `demo/`: generated dashboard, JSON report and rebuild script.
+- `.github/workflows/ci.yml`: runs tests and captures reports on Python 3.10 and 3.12.
+
+## Verify your own trace
+
+See the JSON files in `examples/`. The task defines a single tenant, ticket, recipient and exact authorized refund amount in cents. Each event has an actor, action and args. Supported actions are read, approve, refund and send. The authorization boundary must derive actor identity from the trusted host (e.g., authenticated approval service), never from an LLM's string or user-provided JSON. The CLI assumes the input task and event provenance are trusted, and does not authenticate them. A PASS only means no recorded event violated the implemented policy, not that a task completed or that an incomplete log is safe. Completion is reported separately.
+
+## Production gaps
+
+No actual payment/email/customer API integration, authentication, signed trace, distributed transactions, concurrency, semantic message safety or arbitrary workflow configuration. The current gate reserves state at inspection time; a real integration must reserve and execute atomically or reconcile a failed external call. Durable idempotency and exactly-once behavior need backend support. The mock logs all attempted actions; an application that bypasses interception can escape this prototype. Never use this prototype to authorize real payments or messages.
+
+## Road to demonstrated impact
+
+1. Use the demo to recruit one engineer who maintains an agent with tool calls. Ask for permission to test with de-identified or synthetic copies only.
+2. Agree on the expected policy and evaluation criteria before inspecting outcomes. Capture trusted gateway traces and manually label an independent validation set. Do not allow the test set to influence the policy until its first evaluation is recorded.
+3. Run outcome-only, trace-only and combined checks. Record false positives, misses, latency, and where human intervention was needed.
+4. Publish a reproducible report including all failures, exact setup, limitations and a synthetic substitute for any confidential traces. Seek permission before naming adopters.
+5. If useful, add a small adapter for their framework and collect a verified adoption signal (merged PR, issue, independent reproduction, or written feedback).
+
+See MENTORSHIP.md for the implementation learning path and résumé guidance.
