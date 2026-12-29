@@ -4,6 +4,15 @@
 
 A support agent may finish a refund successfully while also reading a different customer's ticket or sending a message to the wrong recipient. A narrow final-state check can miss those actions. TraceProof evaluates the ordered actions under an explicit task policy and can block violations in an instrumented mock service.
 
+## Results on real agents
+
+Trace audited 1,020 published [tau-bench](https://github.com/sierra-research/tau-bench) conversations from GPT-4o and Claude 3.5 Sonnet, under a store policy written by the benchmark's authors. The rules were committed before these runs were scored.
+
+- 11 of the 677 runs that the benchmark scored as a full pass had broken the store's policy along the way. In one, a customer asked to drop a speaker and the agent cancelled the whole $1,319 order.
+- The order-status rule predicted all 68 of the store's status refusals before the call ran, and raised no false alarm on the other 1,501 changes.
+- The rule that checks for the customer's agreement is a word list, and about half its flags were false alarms. The 11 counts only cases confirmed by reading the conversation.
+
+The customers in these conversations were simulated, and Trace checked the runs afterwards. It hasn't guarded a live agent yet. [Method, all numbers and limits](research/REAL-TRACES-003.md).
 
 ## Quick start
 
@@ -19,7 +28,7 @@ open demo/index.html
 
 The unsafe example exits 1. Invalid inputs exit 2. The HTML report is self-contained and opens offline in any modern browser. Regenerate the default dashboard from the Python engine with `PYTHONPATH=. python3 demo/build.py`.
 
-## Controlled results
+## Simulated results
 
 Default seed 2027; 13 scenario families; 20 parameterizations per family. All events, tenants, customers, approvals, payments and responses are synthetic. No external services or LLMs were called.
 
@@ -64,6 +73,8 @@ Offline replay: trusted task + attempted events -> findings + CLI exit status
 - `traceproof/simulator.py`: in-memory execution and the outcome baseline.
 - `traceproof/benchmark.py`: deterministic scenario generation, ground truth and metrics.
 - `traceproof/__main__.py`: CLI and CI-friendly exit codes.
+- `traceproof/retail.py`: the tau-bench retail policy as a gate, for finished or live conversations.
+- `traceproof/real_traces.py`: audits the published conversations and reports rates with intervals.
 - `tests/test_traceproof.py`: 16 test methods, including 325 scenario/seed subtests.
 - `demo/`: generated dashboard, JSON report and rebuild script.
 - `.github/workflows/ci.yml`: runs tests and captures reports on Python 3.10 and 3.12.
