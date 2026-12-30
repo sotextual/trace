@@ -1,3 +1,5 @@
+<img src=".github/banner.svg" width="100%" alt="Trace. Checks each action an AI agent takes against a policy before it runs.">
+
 # Trace
 
 **Audit the actions, not just the answer.** A research prototype for verifying AI agent tool calls before side effects happen.
