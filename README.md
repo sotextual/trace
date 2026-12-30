@@ -172,6 +172,8 @@ No actual payment/email/customer API integration, authentication, signed trace, 
 
 See [Audit 001](research/AUDIT-001.md) for new findings beyond the initial benchmark. The CLI now rejects duplicate JSON keys and offers `--require-complete` to require both authorized refund and send events. That flag does not authenticate events or prove tool execution.
 
+[Audit 002](research/AUDIT-002.md) documents regression-tested fixes to shared JSON decoding, HTTP request framing, SQLite workflow-ID validation and journal action sanitization, with a repeat run of the original controlled benchmarks.
+
 ## Related projects and feedback
 
 [Probe](https://github.com/sotextual/probe) discovers chatbot policy failures; [Shipgate](https://github.com/sotextual/shipgate) evaluates model or prompt changes before release. Trace addresses a different boundary: individual tool actions and side effects during agent execution.
