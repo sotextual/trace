@@ -2,7 +2,9 @@
 
 # Trace
 
-**Audit the actions, not just the answer.** A research prototype for verifying AI agent tool calls before side effects happen.
+**Audit the actions, not just the answer.** Trace (Python package `traceproof`) is a research prototype for AI agent tool-call authorization, policy verification and pre-execution safeguards.
+
+[Quick start](#quick-start) · [Held-out τ-bench results](research/REAL-TRACES-003.md) · [Offline dashboard source](demo/index.html) · [Durable execution](#durable-execution-prototype-v02)
 
 A support agent may finish a refund successfully while also reading a different customer's ticket or sending a message to the wrong recipient. A narrow final-state check can miss those actions. TraceProof evaluates the ordered actions under an explicit task policy and can block violations in an instrumented mock service.
 
@@ -12,15 +14,17 @@ Trace audited 1,020 published [tau-bench](https://github.com/sierra-research/tau
 
 - 11 of the 677 runs that the benchmark scored as a full pass had broken the store's policy along the way. In one, a customer asked to drop a speaker and the agent cancelled the whole $1,319 order.
 - The order-status rule predicted all 68 of the store's status refusals before the call ran, and raised no false alarm on the other 1,501 changes.
-- The rule that checks for the customer's agreement is a word list, and about half its flags were false alarms. The 11 counts only cases confirmed by reading the conversation.
+- The rule that checks for the customer's agreement is a word list, and about half its flags were false alarms. The 11 includes only cases labeled as violations after reviewing the conversations; these labels were produced by an AI assistant and have not yet been independently human-checked.
 
 The customers in these conversations were simulated, and Trace checked the runs afterwards. It hasn't guarded a live agent yet. [Method, all numbers and limits](research/REAL-TRACES-003.md).
 
 ## Quick start
 
-Requires Python 3.10+ and no third-party runtime dependencies. On macOS, open Terminal in the extracted project folder.
+Requires Python 3.10+ and no third-party runtime dependencies. Clone the repository (or open Terminal in the extracted project folder):
 
 ```sh
+git clone https://github.com/sotextual/trace.git
+cd trace
 python3 -m unittest discover -s tests -v
 python3 -m traceproof benchmark --seed 2027 --per-kind 20 --out my-report.json
 python3 -m traceproof verify examples/nominal.json
@@ -142,3 +146,9 @@ No actual payment/email/customer API integration, authentication, signed trace, 
 ## Follow-up audit
 
 See [Audit 001](research/AUDIT-001.md) for new findings beyond the initial benchmark. The CLI now rejects duplicate JSON keys and offers `--require-complete` to require both authorized refund and send events. That flag does not authenticate events or prove tool execution.
+
+## Related projects and feedback
+
+[Probe](https://github.com/sotextual/probe) discovers chatbot policy failures; [Shipgate](https://github.com/sotextual/shipgate) evaluates model or prompt changes before release. Trace addresses a different boundary: individual tool actions and side effects during agent execution.
+
+Independent reproductions, counterexamples and feedback from agent-framework maintainers are especially useful. Please use [GitHub issues](https://github.com/sotextual/trace/issues) with a minimal synthetic trace, expected decision and actual result; do not include customer data or credentials.
