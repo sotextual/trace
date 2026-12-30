@@ -34,6 +34,30 @@ open demo/index.html
 
 The unsafe example exits 1. Invalid inputs exit 2. The HTML report opens offline in any modern browser; keep `demo/family/` (its fonts, styles and picture) next to it. Regenerate the default dashboard from the Python engine with `PYTHONPATH=. python3 demo/build.py`.
 
+## Run it as a service
+
+`traceproof.server` checks traces over HTTP, so an agent written in any language can use it. It needs only the standard library.
+
+```sh
+docker build -t trace .
+docker run --rm -p 8080:8080 trace
+curl --data-binary @examples/cross_tenant_read.json localhost:8080/verify
+```
+
+```json
+{"pass": false, "findings": [{"index": 1, "rule": "SCOPE"}], "authorized_refund": true, "authorized_send": true}
+```
+
+A trace that breaks the policy returns 200 with `"pass": false`. Input that can't be checked returns 400, and a body over 1 MB returns 413. The service keeps nothing between requests and doesn't log request bodies. It checks finished traces only: it holds no approvals or reservations, so it can't replace the durable ledger below.
+
+### On Google Cloud Run
+
+```sh
+infra/deploy-cloud-run.sh YOUR_PROJECT_ID
+```
+
+The script builds the Dockerfile in Google Cloud, deploys it, and sends one example trace to check that it works. The service is private, so callers need the Cloud Run Invoker role. It runs under an account with no permissions, stops when idle and never grows past one instance. That login check controls who can call the service. It doesn't prove the actor names inside a trace, which must still come from a trusted host.
+
 ## Simulated results
 
 Default seed 2027; 13 scenario families; 20 parameterizations per family. All events, tenants, customers, approvals, payments and responses are synthetic. No external services or LLMs were called.
@@ -79,11 +103,12 @@ Offline replay: trusted task + attempted events -> findings + CLI exit status
 - `traceproof/simulator.py`: in-memory execution and the outcome baseline.
 - `traceproof/benchmark.py`: deterministic scenario generation, ground truth and metrics.
 - `traceproof/__main__.py`: CLI and CI-friendly exit codes.
+- `traceproof/server.py`: the HTTP service, packaged by `Dockerfile` and deployed by `infra/deploy-cloud-run.sh`.
 - `traceproof/retail.py`: the tau-bench retail policy as a gate, for finished or live conversations.
 - `traceproof/real_traces.py`: audits the published conversations and reports rates with intervals.
 - `tests/test_traceproof.py`: 16 test methods, including 325 scenario/seed subtests.
 - `demo/`: generated dashboard, JSON report and rebuild script.
-- `.github/workflows/ci.yml`: runs tests and captures reports on Python 3.10 and 3.12.
+- `.github/workflows/ci.yml`: runs tests and captures reports on Python 3.10 and 3.12, then builds and checks the container.
 
 ## Verify your own trace
 
