@@ -12,6 +12,18 @@ import uuid
 from .core import Gate, Task, PolicyError, nonempty
 
 TERMINAL = {"succeeded", "failed", "unknown"}
+JOURNAL_ACTIONS = ("read", "approve", "refund", "send")
+
+
+def validate_workflow(workflow):
+    # SQLite's TEXT affinity would otherwise accept numeric aliases.
+    if not nonempty(workflow):
+        raise PolicyError("Invalid workflow ID")
+
+
+def journal_action(action):
+    """Only record schema-defined actions, not arbitrary caller text."""
+    return action if isinstance(action, str) and action in JOURNAL_ACTIONS else "invalid"
 
 def canonical(obj):
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False)
@@ -64,8 +76,7 @@ class Ledger:
 
     def register(self, workflow, task):
         """The host, not the model, supplies a stable ID and frozen authorization."""
-        if not nonempty(workflow):
-            raise PolicyError("Invalid workflow ID")
+        validate_workflow(workflow)
         task = Task.parse(task.__dict__ if isinstance(task, Task) else task)
         payload = canonical(task.__dict__)
         with self._transaction() as db:
@@ -77,6 +88,7 @@ class Ledger:
 
     @staticmethod
     def _gate(db, workflow):
+        validate_workflow(workflow)
         row = db.execute("SELECT * FROM workflows WHERE id=?", (workflow,)).fetchone()
         if row is None:
             raise PolicyError("Unregistered workflow")
@@ -93,7 +105,7 @@ class Ledger:
             gate = self._gate(db,workflow)
             decision = gate.inspect(event)
             action = event.get("action") if isinstance(event,dict) else None
-            safe_action = action if isinstance(action,str) else "invalid"
+            safe_action = journal_action(action)
             if not decision.allow or action not in ("read","approve"):
                 code = decision.rule if not decision.allow else "USE_RESERVE"
                 self._log(db,workflow,safe_action,code,"denied")
@@ -109,7 +121,7 @@ class Ledger:
             gate = self._gate(db,workflow)
             decision = gate.inspect(event)
             action = event.get("action") if isinstance(event,dict) else None
-            safe_action = action if isinstance(action,str) else "invalid"
+            safe_action = journal_action(action)
             if not decision.allow or action not in ("refund","send"):
                 code = decision.rule if not decision.allow else "USE_AUTHORIZE"
                 self._log(db,workflow,safe_action,code,"denied")
@@ -145,6 +157,7 @@ class Ledger:
 
     def finish(self, workflow, action, token, outcome):
         """Accept only the current reservation owner's outcome."""
+        validate_workflow(workflow)
         self._validate_outcome(outcome)
         with self._transaction() as db:
             row=db.execute("SELECT * FROM effects WHERE workflow=? AND action=?",(workflow,action)).fetchone()
@@ -161,6 +174,7 @@ class Ledger:
         Unknown/absent evidence is NOT proof of no effect at an external provider.
         Never call this automatically based on elapsed time or model output.
         """
+        validate_workflow(workflow)
         self._validate_outcome(outcome)
         if outcome.status == "unknown":
             raise PolicyError("Reconciliation requires authoritative disposition")

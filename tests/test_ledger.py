@@ -148,4 +148,27 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(a.status,"unknown")
         self.assertEqual(self.ledger.execute("w",self.refund,self.mock.call).status,"held")
 
+    def test_unknown_action_is_not_copied_to_journal(self):
+        event = {"actor": "agent", "action": "unknown secret payload", "args": {}}
+        self.assertEqual(self.ledger.authorize("w", event).code, "UNKNOWN_ACTION")
+        self.assertEqual(self.ledger.reserve("w", event).code, "UNKNOWN_ACTION")
+        history = self.ledger.history("w")
+        self.assertEqual([row["action"] for row in history], ["invalid", "invalid"])
+        self.assertNotIn("secret payload", str(history))
+
+    def test_workflow_ids_are_not_coerced_by_sqlite(self):
+        self.ledger.register("1", self.task)
+        self.ledger.authorize("1", self.approve)
+        claim = self.ledger.reserve("1", self.refund)
+        for operation in (
+            lambda: self.ledger.authorize(1, self.approve),
+            lambda: self.ledger.reserve(1, self.refund),
+            lambda: self.ledger.history(1),
+            lambda: self.ledger.finish(1, "refund", claim.token, Outcome("succeeded", "receipt")),
+            lambda: self.ledger.reconcile(1, "refund", claim.token, Outcome("failed", "receipt")),
+        ):
+            with self.subTest(operation=operation), self.assertRaises(PolicyError):
+                operation()
+        self.assertEqual(self.ledger.reserve("1", self.refund).status, "held")
+
 if __name__=="__main__": unittest.main()
