@@ -8,13 +8,13 @@
 
 A support agent may finish a refund successfully while also reading a different customer's ticket or sending a message to the wrong recipient. A narrow final-state check can miss those actions. TraceProof evaluates the ordered actions under an explicit task policy and can block violations in an instrumented mock service.
 
-## Results on real agents
+## Held-out tool-call audit
 
-Trace audited 1,020 published [tau-bench](https://github.com/sierra-research/tau-bench) conversations from GPT-4o and Claude 3.5 Sonnet, under a store policy written by the benchmark's authors. The rules were committed before these runs were scored.
+Trace retrospectively audited 1,020 held-out, published [tau-bench](https://github.com/sierra-research/tau-bench) conversations from GPT-4o and Claude 3.5 Sonnet, under a store policy written by the benchmark's authors. The rules were committed before these runs were scored.
 
-- 11 of the 677 runs that the benchmark scored as a full pass had broken the store's policy along the way. In one, a customer asked to drop a speaker and the agent cancelled the whole $1,319 order.
-- The order-status rule predicted all 68 of the store's status refusals before the call ran, and raised no false alarm on the other 1,501 changes.
-- The rule that checks for the customer's agreement is a word list, and about half its flags were false alarms. The 11 includes only cases labeled as violations after reviewing the conversations; these labels were produced by an AI assistant and have not yet been independently human-checked.
+- 11 of 677 benchmark-passing conversations were labeled as candidate policy violations in an AI-assisted review. Independent human validation is pending. One illustrative trace shows the agent cancelling an entire $1,319 order after the customer asked to remove a speaker.
+- In retrospective replay, the deterministic order-status rule identified all 68 recorded status refusals and flagged none of the other 1,501 change calls for status.
+- The separate agreement heuristic is a word list intended for reporting, not enforcement. Among 80 flagged calls that went through, AI-assisted review labeled 20 violations, 19 borderline cases and 41 false alarms. These labels are provisional.
 
 The customers in these conversations were simulated, and Trace checked the runs afterwards. It hasn't guarded a live agent yet. [Method, all numbers and limits](research/REAL-TRACES-003.md).
 
@@ -98,7 +98,7 @@ python3 -m examples.durable_agent
 python3 -m traceproof.durability_experiment --runs 20 --out durability.json
 ```
 
-### Process-crash experiment
+### Controlled durability experiment
 
 | Scenario | Passed |
 |---|---:|
@@ -108,7 +108,7 @@ python3 -m traceproof.durability_experiment --runs 20 --out durability.json
 | Confirmed failure, then retry | 20/20 |
 | Concurrent workers | 20/20 |
 
-100/100 synthetic cases finished with exactly one independently persisted mock refund each. In the restart-only comparison, the original in-memory gate executed 40 mock refunds across 20 workflows, while the durable ledger executed 20. Two scenario families use actual subprocess termination (40 cases); the remaining cases use live SQLite state transitions or concurrent threads. These results demonstrate the tested failure modes under controlled conditions, not guaranteed exactly-once external execution. See [method and report](research/DURABILITY-002.md) and [results JSON](research/durability-results.json).
+100/100 controlled synthetic durability cases finished with exactly one independently persisted mock refund each (40 subprocess-termination cases and 60 restart, retry-state or concurrency cases). In the restart-only comparison, the original in-memory gate executed 40 mock refunds across 20 workflows, while the durable ledger executed 20. Two scenario families use actual subprocess termination (40 cases); the remaining cases use live SQLite state transitions or concurrent threads. These results demonstrate the tested failure modes under controlled conditions, not guaranteed exactly-once external execution. See [method and report](research/DURABILITY-002.md) and [results JSON](research/durability-results.json).
 
 ### Integrate into a toy agent
 
