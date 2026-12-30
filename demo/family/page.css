@@ -1,0 +1,25 @@
+/* The layout only this page has. The shared look is in family.css. */
+.tags{height:max(760px,56vw)}.tags>img{object-position:50% 30%}
+.tags h1{position:absolute;left:56px;top:44px;font-size:clamp(60px,7.6vw,112px);line-height:.94;max-width:13ch}
+.tags .side{position:absolute;left:56px;bottom:48px;width:27vw;display:grid;gap:18px}.side span{display:block}
+.side b{display:block;font-size:40px;line-height:1.05;font-weight:400;letter-spacing:-.03em}.side .big{font-size:64px}
+.part{padding-top:64px;display:grid;gap:24px}.part:last-of-type{padding-bottom:56px}.part>.lead{margin-top:-12px}
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px 56px;align-items:start}.two>*{display:grid;gap:24px}
+.two .stats{grid-template-columns:1fr 1fr}
+.head2{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+.explorer{display:grid;grid-template-columns:350px minmax(0,1fr);gap:40px 56px;align-items:start}.explorer aside,.run{display:grid;gap:20px;min-width:0}
+.field select{font:400 16px/1.4 Lexend,system-ui,sans-serif;color:var(--ink);background:var(--ground);border:2px solid var(--line);border-radius:35px;min-height:48px;padding:10px 16px;width:100%}
+.switch{display:flex;gap:8px}.switch button{font:400 16px/1.5 Lexend,system-ui,sans-serif;min-height:48px;padding:0 20px;border:2px solid var(--line);border-radius:35px;background:transparent;color:var(--ink);cursor:pointer}
+.switch button:hover{border-color:var(--ink)}.switch [aria-pressed=true]{background:var(--go);border-color:var(--go);color:var(--goink);font-weight:600}
+.counts{display:flex;flex-wrap:wrap;gap:8px}.counts span{background:var(--panel);border-radius:35px;padding:4px 14px;font-size:14px}
+.events{display:grid;gap:12px}.event{display:grid;gap:8px;background:var(--panel);border-radius:24px;padding:20px 24px}
+.evhead{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}.evname{font-weight:600}
+pre{font:400 14px/1.6 "DM Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+details{border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;min-height:32px;font-weight:600}
+@media(max-width:1340px){
+ .tags{height:auto;padding:700px 56px 0;color:var(--ink)}.tags>img{height:660px;width:max(1056px,100vw);max-width:none;left:min(0px,max(calc(50vw - 826px),calc(100vw - 1056px)));right:auto;bottom:auto;object-position:50% 70%}
+ .tags h1{color:#fbfcfd;font-size:56px;top:28px}.tags .side{position:static;width:auto}
+ .tags .btn{background:var(--go);border-color:var(--go);color:var(--goink)}.tags .btn:hover{background:var(--ink);border-color:var(--ink);color:var(--ground)}
+}
+@media(max-width:1000px){.two,.explorer{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.tags{padding-left:24px;padding-right:24px}.tags h1{left:24px;right:24px;font-size:46px}.part{padding-top:48px}}

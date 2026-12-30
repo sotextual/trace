@@ -32,7 +32,7 @@ python3 -m traceproof verify examples/cross_tenant_read.json
 open demo/index.html
 ```
 
-The unsafe example exits 1. Invalid inputs exit 2. The HTML report is self-contained and opens offline in any modern browser. Regenerate the default dashboard from the Python engine with `PYTHONPATH=. python3 demo/build.py`.
+The unsafe example exits 1. Invalid inputs exit 2. The HTML report opens offline in any modern browser; keep `demo/family/` (its fonts, styles and picture) next to it. Regenerate the default dashboard from the Python engine with `PYTHONPATH=. python3 demo/build.py`.
 
 ## Simulated results
 

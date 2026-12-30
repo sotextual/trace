@@ -1,0 +1,84 @@
+/* The shared look of every Shelomi project. Same file in every repo: change it in one, copy it to all.
+   Lexend and DM Mono are under the SIL Open Font License. */
+@font-face{font-family:Lexend;font-weight:100 900;font-display:swap;src:url(lexend.woff2) format("woff2")}
+@font-face{font-family:"DM Mono";font-display:swap;src:url(dm-mono.woff2) format("woff2")}
+:root{color-scheme:light dark;--blue:#1746b8;--sky:#a9cbea;--white:#fbfcfd;--pink:#f7a3b4;--amber:#ff9a1f;--deep:#14264a;--ground:#ffffff;--panel:#e9f2fb;--ink:#14264a;--soft:#4a5f86;--line:#7d9cc4;--here:#a9cbea;--go:#1746b8;--goink:#ffffff;--ok:#1c6b43;--bad:#a3271f;}
+@media(prefers-color-scheme:dark){:root{--blue:#1746b8;--sky:#a9cbea;--white:#fbfcfd;--pink:#f7a3b4;--amber:#ff9a1f;--deep:#14264a;--ground:#0f1a31;--panel:#1b2b4e;--ink:#edf4fc;--soft:#b3c6e2;--line:#6f8dba;--here:#1746b8;--go:#a9cbea;--goink:#10203f;--ok:#7ad3a4;--bad:#f59a90;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 16px/1.55 Lexend,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,ul,ol,figure,blockquote{margin:0;padding:0}ul,ol{list-style:none}
+h1{font-size:68px;line-height:1.02;font-weight:400;letter-spacing:-.045em;text-wrap:balance;max-width:20ch}
+h2{font-size:26px;line-height:1.25;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:16px;font-weight:600}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:8px}
+.small{font-size:14px;line-height:1.45}.soft{color:var(--soft)}.lead{max-width:56ch;color:var(--soft)}
+code,.mono{font:400 14px/1.6 "DM Mono",ui-monospace,monospace}
+.pad{padding-left:56px;padding-right:56px}
+/* header: same on every project */
+.head{display:flex;align-items:center;gap:24px;min-height:76px;padding:0 56px}
+.head .me{display:flex;align-items:center;gap:12px;font-weight:600;text-decoration:none;min-height:44px}
+.head .me svg{width:44px;height:44px}
+.head nav{margin-left:auto;display:flex;gap:24px}.head nav a{min-height:44px;display:flex;align-items:center;text-decoration:none}
+.head nav a:hover{text-decoration:underline}
+/* the photo: full width. The cord always crosses it 63% of the way down */
+.stage{position:relative;height:600px;overflow:hidden;background:var(--panel)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 63%}
+/* pinned photos */
+.pins{columns:3;column-gap:24px}.pins li{break-inside:avoid;padding-bottom:32px}.pins a,.pins div{display:block;text-decoration:none}
+.pins img{display:block;width:100%;height:auto;border-radius:24px;margin-bottom:12px}.pins b{display:block;font-size:26px;font-weight:600;line-height:1.25}.pins a:hover b{text-decoration:underline}
+.say{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 56px;align-items:end;padding-top:40px;padding-bottom:56px}
+.say .do{display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+.sec{padding-top:0;padding-bottom:56px;display:grid;gap:24px}
+/* buttons */
+.btn{font:600 16px/1.5 Lexend,system-ui,sans-serif;border:2px solid var(--go);border-radius:35px;background:var(--go);color:var(--goink);min-height:48px;padding:10px 24px;display:inline-flex;align-items:center;gap:10px;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--ink);border-color:var(--ink);color:var(--ground)}
+.btn.q{background:transparent;color:var(--ink);border-color:var(--line)}.btn.q:hover{border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+/* field */
+.field{display:grid;gap:8px}.field label{font-weight:600}
+.field textarea,.field input{font:400 16px/1.55 Lexend,system-ui,sans-serif;color:var(--ink);background:var(--ground);border:2px solid var(--line);border-radius:24px;padding:16px 20px;width:100%;resize:vertical}
+.field ::placeholder{color:var(--soft);opacity:1}
+.field input{border-radius:35px;min-height:48px;padding:10px 20px}
+/* choice */
+.choice{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}
+.choice label{position:relative;display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:2px solid var(--line);border-radius:35px;cursor:pointer}
+.choice input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.choice label:has(:checked){background:var(--go);border-color:var(--go);color:var(--goink);font-weight:600}
+.choice label:has(:focus-visible){outline:3px solid var(--amber);outline-offset:3px}
+/* answer: the amber dot plus the words */
+.ans{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px 16px;background:var(--panel);border-radius:24px;padding:24px}
+.ans::before{content:"";width:20px;height:20px;border-radius:50%;background:var(--amber);margin-top:6px}
+.ans>*{grid-column:2}.ans>:first-child{grid-row:1}
+/* stat, table, bars */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px}
+.stat{border-top:2px solid var(--line);padding-top:12px}.stat b{display:block;font-size:26px;line-height:1.25;font-weight:600;font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:16px}.bar{display:grid;grid-template-columns:190px minmax(0,1fr) 120px;gap:8px 16px;align-items:center}
+.bar i{display:block;height:20px;border-radius:0 10px 10px 0;background:var(--go)}.bar .tr{border-left:2px solid var(--line)}
+.bar span:last-child{font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:12px 16px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+/* work row */
+.work a{display:grid;grid-template-columns:72px 190px minmax(0,1fr) auto;gap:4px 24px;align-items:center;padding:14px 0;border-top:1px solid var(--line);text-decoration:none}
+.work li:last-child a{border-bottom:1px solid var(--line)}.work svg{width:72px;height:72px;display:block}.work a:hover b{text-decoration:underline}.work b{font-size:26px;font-weight:600;line-height:1.25}
+/* hand-off: two projects that really use each other */
+.hand{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;background:var(--panel);border-radius:24px;padding:24px}
+.hand .pair{display:flex}.hand .pair svg{width:88px;height:88px;display:block}
+.cmd{display:block;background:var(--panel);border-radius:24px;padding:16px 20px;overflow-x:auto;white-space:pre}
+.m{stroke:currentColor;stroke-width:4;fill:none;stroke-linejoin:round;stroke-linecap:butt}.m .f{fill:currentColor;stroke:none}.m .g{fill:var(--ground)}.m .on{fill:var(--here)}
+@media(max-width:760px){
+ .pad,.head{padding-left:24px;padding-right:24px}h1{font-size:40px}.head{min-height:64px;gap:12px}.head nav{gap:18px}.head nav .x{display:none}
+ .stage{height:350px}.pins{columns:1}
+ .say{grid-template-columns:minmax(0,1fr);padding-top:28px}.bar{grid-template-columns:minmax(0,1fr) auto}.bar .tr{grid-column:1/-1;grid-row:2}
+ .work a{grid-template-columns:56px minmax(0,1fr)}.work svg{width:56px;height:56px;grid-row:1/3}.work .meta{display:none}.work .d{grid-column:2}
+ .hand{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- layouts: the header, line, type and colors are shared. What the line does is not. */
+.over{position:absolute;inset:0;z-index:1}.set{position:relative;overflow:hidden;isolation:isolate}
+.set>img,.set>picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.w{color:#fbfcfd}.d{color:#14264a}
+.set .btn{background:#fbfcfd;border-color:#fbfcfd;color:#14264a}.set .btn.q{background:transparent;border-color:currentColor;color:inherit}
+.set .btn:hover{background:#14264a;border-color:#14264a;color:#fbfcfd}
