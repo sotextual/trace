@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "source_commit": "70322828993fbfa1809617e4280a56c93d144700",
+  "files": [
+    {
+      "path": "research/real-traces-labels.json",
+      "format": "json",
+      "role": "Manual review labels for flagged calls",
+      "bytes": 13326,
+      "sha256": "6cb3002b75d6592223393c8b6d63695b615bb780e7136162c426f46833decee1",
+      "records": 90
+    },
+    {
+      "path": "research/real-traces-results.json",
+      "format": "json",
+      "role": "Recorded replay findings",
+      "bytes": 43684,
+      "sha256": "83c1fce438abcb6a4333b3da00bf08ba13dc62acb75f6b715c0c3ce2623894ea",
+      "record_path": [
+        "runs_with_findings"
+      ],
+      "records": 119
+    },
+    {
+      "path": "research/durability-results.json",
+      "format": "json",
+      "role": "Recorded durability experiment",
+      "bytes": 25685,
+      "sha256": "fc3a47e82dc23f25c5af5e2f95e2754bd59150f5e0d22600cb9a796889be4bd5",
+      "record_path": [
+        "rows"
+      ],
+      "records": 100
+    }
+  ]
+}
