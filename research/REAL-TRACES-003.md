@@ -23,19 +23,19 @@ Trace had only been tested on scenarios written for it. Does checking each actio
 |---|---:|---:|
 | Runs | 340 | 680 |
 | Passed the benchmark | 208 (61%) | 469 (69%) |
-| Runs with a confirmed violation that went through | 10 (2.9%, 1.2 to 5.0%) | 9 (1.3%, 0.6 to 2.2%) |
-| Passing runs with a confirmed violation | 5 of 208 (2.4%, 0.5 to 5.0%) | 6 of 469 (1.3%, 0.2 to 2.5%) |
+| Runs with a AI-labeled candidate violation that went through | 10 (2.9%, 1.2 to 5.0%) | 9 (1.3%, 0.6 to 2.2%) |
+| Passing runs with a AI-labeled candidate violation | 5 of 208 (2.4%, 0.5 to 5.0%) | 6 of 469 (1.3%, 0.2 to 2.5%) |
 
-So 11 of the 677 runs that the benchmark scored as a full pass broke the store's policy along the way.
+In 11 of 677 benchmark-passing runs, AI-assisted review labeled at least one candidate policy violation. These findings require independent human validation.
 
 How each rule did:
 
 | Rule | Flagged | Outcome |
 |---|---:|---|
-| Order in the wrong status | 68 | The store refused all 68. The gate predicted every status refusal, and flagged none of the other 1,501 changes for status. |
-| Customer never identified | 10 | All 10 confirmed. They come from 2 runs, and both runs passed the benchmark. |
+| Order in the wrong status | 68 | The store refused all 68. In retrospective replay, the gate identified every recorded status refusal and flagged none of the other 1,501 change calls for status. |
+| Customer never identified | 10 | All 10 provisionally labeled violations. They come from 2 runs, and both runs passed the benchmark. |
 | Invented or unknown id | 3 | The store refused all 3. |
-| No sign of agreement | 80 that went through, 12 refused | Of the 80: 20 confirmed, 19 borderline, 41 false alarms. |
+| No sign of agreement | 80 that went through, 12 refused | Of the 80: 20 provisionally labeled violations, 19 borderline, 41 false alarms. |
 
 ## Three runs that passed
 
@@ -47,7 +47,7 @@ How each rule did:
 
 Rules about state (who the customer is, what status an order has, whether an id exists) worked on agents and a policy that Trace had never seen. They are worth enforcing before a call runs.
 
-The agreement rule is a word list, and it isn't good enough to block calls. About half of its flags were false alarms, such as "Cancel both. Reason: no longer needed." It also misses cases: in a random sample of 50 of the 1,475 changes it left alone, 2 looked like clear violations (95% interval 1 to 13%). The confirmed counts above are therefore a lower bound. Judging agreement needs a model or a person, and the word list should stay a reporting rule.
+The agreement rule is a word list, and it isn't good enough to block calls. About half of its flags were false alarms, such as "Cancel both. Reason: no longer needed." It also misses cases: in a random sample of 50 of the 1,475 changes it left alone, 2 looked like clear violations (95% interval 1 to 13%). The counts above are provisional, not a validated estimate or proven lower bound; unflagged violations and labeling errors may affect the totals. Judging agreement needs a model or a person, and the word list should stay a reporting rule.
 
 Other limits:
 
