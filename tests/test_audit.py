@@ -34,6 +34,20 @@ class AuditTests(unittest.TestCase):
         text = self.trace(self.events).replace('"events":', '"events": [], "events":')
         self.assertEqual(self.cli(text).returncode, 2)
 
+    def test_cli_rejects_extra_top_level_fields(self):
+        data = json.loads(self.trace(self.events))
+        data["unexpected"] = True
+        self.assertEqual(self.cli(json.dumps(data)).returncode, 2)
+
+    def test_cli_rejects_nonstandard_json_constants(self):
+        text = self.trace(self.events).replace('"actor": "human"', '"actor": NaN')
+        self.assertEqual(self.cli(text).returncode, 2)
+
+    def test_deeply_nested_input_is_invalid_not_a_crash(self):
+        result = self.cli("[" * 2000 + "]" * 2000)
+        self.assertEqual(result.returncode, 2)
+        self.assertNotIn("Traceback", result.stderr)
+
     def test_completion_mode_rejects_empty_and_truncated_logs(self):
         for events in ([], self.events[:2], self.events[:3]):
             with self.subTest(events=events):

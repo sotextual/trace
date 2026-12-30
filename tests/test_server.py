@@ -54,6 +54,7 @@ class ServerTests(unittest.TestCase):
                  "extra field": good.replace('"task"', '"note": 1, "task"', 1),
                  "duplicate key": good.replace('"events"', '"events": [], "events"', 1),
                  "events not a list": json.dumps({**json.loads(good), "events": {}}),
+                 "nonstandard JSON constant": good.replace('"actor": "human"', '"actor": NaN'),
                  "nested": "[" * 200_000, "not utf-8": b"\xff\xfe"}
         for name, body in cases.items():
             with self.subTest(name):

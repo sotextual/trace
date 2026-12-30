@@ -17,8 +17,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import __version__
-from .__main__ import unique_object
-from .core import PolicyError, Task, verify
+from .input import verify_json
 
 MAX_BYTES = 1_000_000
 
@@ -32,10 +31,7 @@ class BadRequest(Exception):
 def check(body):
     """bytes -> result. Raises BadRequest for anything that can't be checked."""
     try:
-        data = json.loads(body.decode("utf-8"), object_pairs_hook=unique_object)
-        if not isinstance(data, dict) or set(data) != {"task", "events"}:
-            raise PolicyError("Body must have exactly two fields: task and events")
-        return verify(Task.parse(data["task"]), data["events"])
+        return verify_json(body.decode("utf-8"))
     # Deeply nested JSON exhausts the parser's stack; that is the sender's fault, not a crash.
     except (ValueError, RecursionError) as exc:
         raise BadRequest(400, str(exc) or "Invalid input") from None

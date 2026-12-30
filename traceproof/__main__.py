@@ -1,17 +1,8 @@
 import argparse
 import json
 from pathlib import Path
-from .core import Task, verify, PolicyError
+from .input import verify_json
 from .benchmark import experiment
-
-def unique_object(pairs):
-    """Reject ambiguous JSON rather than accepting the last duplicate key."""
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise PolicyError(f"Duplicate JSON key: {key}")
-        result[key] = value
-    return result
 
 def main():
     p = argparse.ArgumentParser(description="TraceProof synthetic agent action benchmark and trace verifier")
@@ -32,8 +23,7 @@ def main():
                 a.out.write_text(json.dumps(report, indent=2)+"\n")
             print(json.dumps(report["summary"], indent=2))
             return 0
-        data = json.loads(a.trace.read_text(), object_pairs_hook=unique_object)
-        result = verify(Task.parse(data["task"]), data["events"])
+        result = verify_json(a.trace.read_text(encoding="utf-8"))
         print(json.dumps(result, indent=2))
         complete = result["authorized_refund"] and result["authorized_send"]
         return 0 if result["pass"] and (not a.require_complete or complete) else 1
