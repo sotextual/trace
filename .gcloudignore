@@ -1,0 +1,8 @@
+# What `gcloud run deploy --source` uploads: only what the Dockerfile needs.
+*
+!Dockerfile
+!.dockerignore
+!pyproject.toml
+!traceproof
+!traceproof/**
+__pycache__/

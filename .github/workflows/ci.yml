@@ -20,3 +20,17 @@ jobs:
           path: |
             report.json
             durability.json
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t trace .
+      - name: The container checks a good and a bad trace, then stops cleanly
+        run: |
+          test "$(docker run --rm --entrypoint id trace -u)" = 10001
+          docker run -d --name trace -e PORT=9000 -p 9000:9000 trace
+          curl --fail --silent --retry 10 --retry-all-errors --retry-delay 1 localhost:9000/health
+          curl --fail --silent --data-binary @examples/nominal.json localhost:9000/verify | jq -e '.pass == true'
+          curl --fail --silent --data-binary @examples/cross_tenant_read.json localhost:9000/verify | jq -e '.pass == false'
+          docker stop trace
+          test "$(docker inspect -f '{{.State.ExitCode}}' trace)" = 0
