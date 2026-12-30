@@ -68,6 +68,27 @@ class ServerTests(unittest.TestCase):
             with self.subTest(bad):
                 self.assertEqual(self.call("POST", "/verify", headers={"Content-Length": bad.encode("latin-1")})[0], 411)
 
+    def test_rejects_ambiguous_request_framing(self):
+        for headers in (
+            [("Content-Length", "0"), ("Content-Length", "4")],
+            [("Content-Length", "0"), ("Transfer-Encoding", "chunked")],
+        ):
+            with self.subTest(headers=headers):
+                conn = http.client.HTTPConnection("127.0.0.1", self.httpd.server_port, timeout=5)
+                self.addCleanup(conn.close)
+                conn.putrequest("POST", "/verify")
+                for name, value in headers:
+                    conn.putheader(name, value)
+                conn.endheaders()
+                resp = conn.getresponse()
+                self.assertEqual(resp.status, 400)
+                self.assertIn("framing", json.loads(resp.read())["error"])
+
+    def test_oversized_length_with_many_digits(self):
+        status, body = self.call("POST", "/verify", headers={"Content-Length": "9" * 5000})
+        self.assertEqual(status, 413)
+        self.assertIn("error", body)
+
     def test_routes(self):
         self.assertEqual(self.call("GET", "/health"), (200, {"status": "ok"}))
         self.assertEqual(self.call("GET", "/verify")[0], 405)

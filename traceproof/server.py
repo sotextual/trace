@@ -53,13 +53,25 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _body(self):
-        length = self.headers.get("Content-Length", "")
+        lengths = self.headers.get_all("Content-Length", [])
+        if self.headers.get_all("Transfer-Encoding") or len(lengths) > 1:
+            self.close_connection = True
+            raise BadRequest(400, "Unsupported or ambiguous request framing")
+        length = lengths[0] if lengths else ""
         if not (length.isascii() and length.isdigit()):
             raise BadRequest(411, "Content-Length is required")
-        if int(length) > MAX_BYTES:
+        # Bound the digit count before int() to avoid conversion limits and
+        # needless work on huge numbers; leading zeros do not change the size.
+        length = length.lstrip("0") or "0"
+        if len(length) > len(str(MAX_BYTES)) or int(length) > MAX_BYTES:
             raise BadRequest(413, f"Body is over {MAX_BYTES} bytes")
-        body = self.rfile.read(int(length))
-        if len(body) != int(length):
+        size = int(length)
+        try:
+            body = self.rfile.read(size)
+        except TimeoutError:
+            self.close_connection = True
+            raise BadRequest(408, "Request body timed out") from None
+        if len(body) != size:
             raise BadRequest(400, "Body ended early")
         return body
 
