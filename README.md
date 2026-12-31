@@ -189,6 +189,17 @@ The trusted gateway derives actor identity from signed, expiring workflow-scoped
 agent and approver capabilities instead of accepting actor labels from the model.
 See [the threat model and verification scope](research/GATEWAY-001.md).
 
+### Private AWS gateway — live integration
+
+Trace's private Lambda gateway connects real Amazon Nova Lite tool proposals
+to an IAM-separated administrator boundary and durable DynamoDB workflow state.
+A controlled live smoke test denied unapproved, wrong-amount and wrong-ticket
+model proposals, then confirmed an approved simulated effect and cached retry.
+A separate eight-request concurrent test returned one success and seven cached
+results sharing one receipt. Both functions have no public Function URL or
+resource-based invocation policy. This is synthetic-only, not a live payment
+system or a general AI safety benchmark. [AWS deployment and evidence](research/CLOUD-GATEWAY-001.md).
+
 ## Related projects and feedback
 
 [Probe](https://github.com/sotextual/probe) discovers chatbot policy failures; [Shipgate](https://github.com/sotextual/shipgate) evaluates model or prompt changes before release. Trace addresses a different boundary: individual tool actions and side effects during agent execution.
