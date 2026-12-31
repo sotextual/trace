@@ -154,7 +154,7 @@ result = ledger.execute(workflow_id, requested_event, adapter)
 # Only the reservation owner calls the adapter. A held result needs reconciliation.
 ```
 
-The adapter must differentiate confirmed no-effect failures from uncertain outcomes. Never interpret a generic HTTP timeout as a confirmed failure. For `held` results, confirm the prior worker is stopped and query the provider using the stored key; use `reconcile` only with authoritative evidence. No real external tool calls are included.
+The adapter must differentiate confirmed no-effect failures from uncertain outcomes. Never interpret a generic HTTP timeout as a confirmed failure. For `held` results, confirm the prior worker is stopped and query the provider using the stored key; use `reconcile` only with authoritative evidence. No real payment or messaging provider is included. The AWS sandbox adapter below writes synthetic effect receipts only.
 
 ## Production gaps
 
@@ -173,6 +173,15 @@ No actual payment/email/customer API integration, authentication, signed trace, 
 See [Audit 001](research/AUDIT-001.md) for new findings beyond the initial benchmark. The CLI now rejects duplicate JSON keys and offers `--require-complete` to require both authorized refund and send events. That flag does not authenticate events or prove tool execution.
 
 [Audit 002](research/AUDIT-002.md) documents regression-tested fixes to shared JSON decoding, HTTP request framing, SQLite workflow-ID validation and journal action sanitization, with a repeat run of the original controlled benchmarks.
+
+## AWS sandbox integration
+
+A DynamoDB-backed sandbox adapter uses conditional item creation to prevent a
+second synthetic effect for a stable provider key. An initial AWS API smoke test
+in Ohio (`us-east-2`) confirmed that identical and conflicting duplicate
+writes were rejected and the original receipt remained unchanged. The full
+gateway integration was tested locally; this is not a live payment or
+production deployment. See [reproduction instructions and measured scope](research/AWS-SANDBOX-001.md).
 
 ## Related projects and feedback
 
