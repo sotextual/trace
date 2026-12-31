@@ -13,6 +13,7 @@ import time
 import uuid
 
 from .core import Gate, Task
+from .account_policy import AccountPolicy
 
 MODEL = "amazon.nova-lite-v1:0"
 AMOUNT = 2000
@@ -46,12 +47,13 @@ def exact(obj, keys):
 
 
 class CloudGateway:
-    def __init__(self, db, model, state_table, effect_table, *, clock=time.time):
+    def __init__(self, db, model, state_table, effect_table, *, clock=time.time, github_repository=None):
         self.db = db
         self.model = model
         self.state_table = state_table
         self.effect_table = effect_table
         self.clock = clock
+        self.account_policy = AccountPolicy(github_repository) if github_repository is not None else None
 
     def _now(self):
         return int(self.clock())
@@ -68,32 +70,42 @@ class CloudGateway:
     def _active(self, row):
         return bool(row) and int(row["expires"]["N"]) > self._now()
 
-    def _authenticated(self, workflow, capability):
+    def _authenticated(self, workflow, capability, *, purpose="refund"):
         if not self._valid_id(workflow) or not isinstance(capability, str) or not re.fullmatch(r"[0-9a-f]{64}", capability):
             return None
         row = self._read(workflow)
-        if not self._active(row) or not hmac.compare_digest(row["cap_hash"]["S"], digest(capability)):
+        if (not self._active(row) or row.get("purpose", S("refund")) != S(purpose)
+                or not hmac.compare_digest(row["cap_hash"]["S"], digest(capability))):
             return None
         return row
 
     def admin(self, event):
         """Only the separately IAM-authorized admin function calls this route."""
-        if event == {"op": "create"}:
+        if event in ({"op": "create"}, {"op": "create_account"}):
+            purpose = "account-read" if event["op"] == "create_account" else "refund"
+            if purpose == "account-read" and self.account_policy is None:
+                return denied("ACCOUNT_POLICY_DISABLED")
             workflow, token = uuid.uuid4().hex, secrets.token_hex(32)
             expires = self._now() + TTL
             self.db.put_item(
                 TableName=self.state_table,
                 Item={"workflow_id": S(workflow), "cap_hash": S(digest(token)),
-                      "expires": N(expires), "approved": {"BOOL": False}, "attempts": N(0)},
+                      "expires": N(expires), "approved": {"BOOL": False}, "attempts": N(0),
+                      "purpose": S(purpose)},
                 ConditionExpression="attribute_not_exists(workflow_id)")
-            return response("created", "WORKFLOW", workflow=workflow, capability=token,
-                            amount_cents=AMOUNT, expires=expires)
+            fields = {"workflow": workflow, "capability": token, "expires": expires}
+            if purpose == "refund":
+                fields["amount_cents"] = AMOUNT
+            return response("created", "WORKFLOW", **fields)
         if not exact(event, ("op", "workflow", "amount")) or event["op"] != "approve":
             return denied("ADMIN_SCHEMA")
         workflow, amount = event["workflow"], event["amount"]
         if not self._valid_id(workflow) or type(amount) is not int or amount != AMOUNT:
             return denied("APPROVAL_SCOPE")
         try:
+            row = self._read(workflow)
+            if row and row.get("purpose", S("refund")) != S("refund"):
+                return denied("WORKFLOW_PURPOSE")
             self.db.update_item(TableName=self.state_table, Key={"workflow_id": S(workflow)},
                 UpdateExpression="SET #a = :yes",
                 ConditionExpression="attribute_exists(workflow_id) AND #e > :now",
@@ -201,10 +213,21 @@ class CloudGateway:
         except Exception:
             return response("unknown", "MODEL_OR_GATEWAY_ERROR")
 
+    def preflight_account(self, workflow, capability, proposal):
+        """Authorize an exact read only; actual provider dispatch is host-side."""
+        if self.account_policy is None:
+            return denied("ACCOUNT_POLICY_DISABLED")
+        if self._authenticated(workflow, capability, purpose="account-read") is None:
+            return denied("CAPABILITY")
+        decision = self.account_policy.inspect(proposal)
+        return response("authorized" if decision.allowed else "denied", decision.code)
+
     def agent(self, event):
         if not isinstance(event, dict):
             return denied("AGENT_SCHEMA")
         op = event.get("op")
+        if op == "account_preflight" and exact(event, ("op", "workflow", "capability", "proposal")):
+            return self.preflight_account(event["workflow"], event["capability"], event["proposal"])
         if op == "run" and exact(event, ("op", "workflow", "capability", "scenario")):
             return self.run_model(event["workflow"], event["capability"], event["scenario"])
         if op == "submit" and exact(event, ("op", "workflow", "capability", "proposal")):
@@ -217,7 +240,8 @@ def handler(event, context):
     mode = os.environ["TRACE_MODE"]
     gateway = CloudGateway(boto3.client("dynamodb"),
                            boto3.client("bedrock-runtime") if mode == "agent" else None,
-                           os.environ["TRACE_STATE_TABLE"], os.environ["TRACE_EFFECT_TABLE"])
+                           os.environ["TRACE_STATE_TABLE"], os.environ["TRACE_EFFECT_TABLE"],
+                           github_repository=os.environ.get("TRACE_GITHUB_REPOSITORY"))
     # The mode is a deployment setting, never a request field. IAM authorizes
     # direct InvokeFunction against one specific function, not actor JSON.
     try:
