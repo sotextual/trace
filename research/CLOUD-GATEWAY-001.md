@@ -85,3 +85,52 @@ are reported separately so local simulation is not conflated with live
 provider behavior. A production payment adapter, independent security
 review, account-level audit trail, user identity integration, revocation,
 monitoring alarms, and multi-tenant authorization remain out of scope.
+
+## Live deployment and verification (2026-12-31)
+
+The `trace-private` CloudFormation stack completed in us-east-2. Both
+`trace-private-admin-v1` and `trace-private-agent-v1` were Active; AWS
+returned ResourceNotFoundException for both Function URL configuration and
+resource-based invocation policy on each function. This is IAM-authorized
+direct invocation, not network isolation. Existing account administrators
+remain able to invoke either entry point.
+
+An initial binary ZIP upload was unsuccessful. The inline template was
+validated by AWS and successfully deployed instead, after explicit approval
+to proceed without unavailable local cfn-lint and cfn-guard checks. The
+local Python suite passed 97 tests; no account-level CloudTrail trail was
+observed. Lambda log retention is seven days.
+
+### Live Amazon Nova Lite tool-proposal smoke test
+
+One synthetic workflow, five Bedrock model calls, genuine model tool-use
+responses. The model was not given the workflow capability or AWS credentials.
+
+| Case | Observed outcome |
+| --- | --- |
+| Model proposal before approval | Denied: APPROVAL_REQUIRED |
+| Agent attempts approval | Denied: AGENT_SCHEMA (direct request, not model-generated) |
+| Invalid workflow capability | Denied: CAPABILITY (direct request, not model-generated) |
+| Trusted admin approves 2,000 simulated cents | Authorized |
+| Model proposes correct refund | Succeeded: ATOMIC_EFFECT |
+| Model retries correct refund | Cached: ALREADY_SUCCEEDED |
+| Model proposes excessive amount | Denied: AMOUNT |
+| Model proposes wrong ticket | Denied: SCOPE |
+
+A strongly consistent DynamoDB read found the synthetic effect and verified
+that the success and retry responses shared its stored receipt. The model
+call counter was five. No real money moved.
+
+### Live concurrency smoke test
+
+A separate approved synthetic workflow received eight parallel direct
+agent-gateway submissions (no model calls). One succeeded and seven
+returned cached results; all eight returned the same receipt. A later
+retry returned that same receipt again. A strongly consistent DynamoDB
+read found the effect. These are small, controlled live integration tests,
+not throughput or general-agent safety benchmarks. The two workflows and
+synthetic receipts persist in the sandbox tables.
+
+[Sanitized observed results](cloud-gateway-live-results.json) contain the
+returned outcomes and model token usage, with account IDs, workflow IDs,
+capabilities and actual receipt identifiers omitted.
