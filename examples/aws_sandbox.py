@@ -1,10 +1,12 @@
 """Explicit, synthetic-only live DynamoDB gateway smoke test."""
 import argparse
 from pathlib import Path
+from secrets import token_bytes
 from uuid import uuid4
 
 from traceproof.dynamodb_provider import DynamoDBSandboxProvider
 from traceproof.ledger import Ledger
+from traceproof.gateway import CapabilityAuthority, Gateway
 
 
 def main():
@@ -24,8 +26,8 @@ def main():
     workflow = uuid4().hex
     task = {"tenant": "synthetic", "ticket": "smoke", "recipient": "synthetic", "refund_cents": 2000}
     action_args = {"tenant": "synthetic", "ticket": "smoke", "amount": 2000}
-    approval = {"actor": "human", "action": "approve", "args": action_args}
-    refund = {"actor": "agent", "action": "refund", "args": dict(action_args, key="smoke")}
+    approval = {"action": "approve", "args": action_args}
+    refund = {"action": "refund", "args": dict(action_args, key="smoke")}
     path = Path(args.ledger)
     # Reserve the filename without overwriting another workflow's evidence.
     with path.open("xb"):
@@ -33,13 +35,17 @@ def main():
     print(f"Local ledger retained at {path}; workflow={workflow}", flush=True)
     ledger = Ledger(path)
     ledger.register(workflow, task)
-    before = ledger.execute(workflow, refund, provider.call)
+    authority = CapabilityAuthority(token_bytes(32))
+    gateway = Gateway(ledger, authority, provider.call)
+    agent_cap = authority.issue(workflow, "agent")
+    approver_cap = authority.issue(workflow, "approver")  # trusted synthetic host only
+    before = gateway.submit(workflow, agent_cap, refund)
     if before.status != "denied":
         raise RuntimeError("Unapproved request was not denied")
-    if ledger.authorize(workflow, approval).status != "authorized":
+    if gateway.submit(workflow, approver_cap, approval).status != "authorized":
         raise RuntimeError("Synthetic approval failed")
-    first = ledger.execute(workflow, refund, provider.call)
-    retry = Ledger(path).execute(workflow, refund, provider.call)
+    first = gateway.submit(workflow, agent_cap, refund)
+    retry = Gateway(Ledger(path), authority, provider.call).submit(workflow, agent_cap, refund)
     if first.status != "succeeded" or retry.status != "cached" or first.receipt != retry.receipt:
         raise RuntimeError("Effect not confirmed; do not blindly retry")
     evidence = provider.lookup("refund", refund["args"], first.provider_key)
