@@ -73,7 +73,7 @@ class CloudGatewayTests(unittest.TestCase):
     def setUp(self):
         self.time = 1000
         self.db, self.model = FakeDB(), FakeModel()
-        self.gateway = CloudGateway(self.db, self.model, "state", "effects", clock=lambda: self.time)
+        self.gateway = CloudGateway(self.db, self.model, "state", "effects", clock=lambda: self.time, github_repository="owner/repository")
         created = self.gateway.admin({"op": "create"})
         self.workflow, self.token = created["workflow"], created["capability"]
         self.model.proposal = {"ticket": self.workflow, "amount": 2000}
@@ -128,6 +128,44 @@ class CloudGatewayTests(unittest.TestCase):
         self.time += 1800
         self.assertEqual(self.run_model()["code"], "CAPABILITY")
         self.assertEqual(self.approve()["status"], "unknown")
+
+    def test_account_preflight_separate_purpose(self):
+        account = self.gateway.admin({"op": "create_account"})
+        self.assertEqual(account["status"], "created")
+        self.assertNotIn("amount_cents", account)
+        w, token = account["workflow"], account["capability"]
+        github = {"provider": "github", "action": "repository_metadata", "scope": "owner/repository"}
+        finance = {"provider": "finances", "action": "linked_account_metadata", "scope": "linked_accounts"}
+        def preflight(proposal, workflow=w, capability=token):
+            return self.gateway.agent({"op": "account_preflight", "workflow": workflow,
+                                       "capability": capability, "proposal": proposal})
+        self.assertEqual(preflight(github)["status"], "authorized")
+        self.assertEqual(preflight(finance)["status"], "authorized")
+        self.assertEqual(preflight(dict(github, action="commit"))["code"], "READ_ONLY")
+        self.assertEqual(preflight(dict(finance, action="transfer"))["code"], "READ_ONLY")
+        self.assertEqual(preflight(dict(github, scope="other/repository"))["code"], "SCOPE")
+        self.assertEqual(preflight(dict(finance, account_id="untrusted"))["code"], "SCHEMA")
+        self.assertEqual(preflight(github, self.workflow, self.token)["code"], "CAPABILITY")
+        self.assertEqual(self.gateway.agent({"op": "run", "workflow": w, "capability": token,
+                                             "scenario": "nominal"})["code"], "CAPABILITY")
+        self.assertEqual(self.gateway.agent({"op": "submit", "workflow": w, "capability": token,
+                                             "proposal": {"ticket": w, "amount": 2000}})["code"], "CAPABILITY")
+        self.assertEqual(self.gateway.admin({"op": "approve", "workflow": w, "amount": 2000})["code"],
+                         "WORKFLOW_PURPOSE")
+        self.assertEqual(self.model.calls, 0)
+        self.assertEqual(len(self.db.effects), 0)
+
+    def test_account_preflight_capability_expiry_and_configuration(self):
+        account = self.gateway.admin({"op": "create_account"})
+        w, token = account["workflow"], account["capability"]
+        event = {"op": "account_preflight", "workflow": w, "capability": token,
+                 "proposal": {"provider": "finances", "action": "linked_account_metadata", "scope": "linked_accounts"}}
+        self.assertEqual(self.gateway.agent(dict(event, capability="a" * 64))["code"], "CAPABILITY")
+        self.time += 1800
+        self.assertEqual(self.gateway.agent(event)["code"], "CAPABILITY")
+        disabled = CloudGateway(self.db, self.model, "state", "effects", clock=lambda: self.time)
+        self.assertEqual(disabled.admin({"op": "create_account"})["code"], "ACCOUNT_POLICY_DISABLED")
+        self.assertEqual(disabled.agent(event)["code"], "ACCOUNT_POLICY_DISABLED")
 
     def test_capability_not_stored_raw(self):
         self.assertNotIn(self.token, str(self.db.state))
