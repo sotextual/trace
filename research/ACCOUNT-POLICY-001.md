@@ -68,3 +68,42 @@ credentials, a trusted host that exclusively mediates those credentials,
 authenticated approval for permitted mutations, independent security
 review and durable audit evidence. The policy does not prevent bypass
 by a caller who already has independent provider access.
+
+## Deployed account preflight (2026-12-31)
+
+The existing private `trace-private` Lambda stack in us-east-2 was updated
+in place (CloudFormation UPDATE_COMPLETE). The code is packaged with
+`AccountPolicy` and the repository scope is configured through the trusted
+`GitHubRepository` deployment parameter. No new cloud resource, public URL,
+or connector credential was added. The local suite passed 107 tests.
+
+The trusted admin creates a separate account-read workflow with
+`{"op":"create_account"}`. An IAM-authorized caller invokes the agent
+function with `{"op":"account_preflight","workflow":"<id>","capability":"<token>","proposal":{...}}`.
+The proposal is the same strict provider/action/scope triple described
+above. The return value is an authorization decision only; provider data
+never enters the Lambda, DynamoDB, or Bedrock. The trusted host must bind
+an authorized decision to the exact corresponding read-only connector call.
+Account-read capabilities cannot authorize simulated refunds; refund
+capabilities cannot authorize account reads. The administrator cannot approve
+an account-read workflow as a refund workflow. Old synthetic refund records
+without a purpose field retain their original refund-only scope.
+
+The deployed gateway reproduced all ten original policy decisions. It
+also denied four additional credential and workflow isolation cases:
+refund capability used for account read, invalid account capability,
+account capability used for refund, and attempted refund approval of an
+account workflow. Its account workflow remained unapproved, recorded zero
+model calls and had no effect receipt. The synthetic refund regression
+still denied before approval and succeeded exactly once with a cached retry.
+
+The trusted orchestrator dispatched the two allowed metadata reads against
+real linked GitHub and Finance connectors after receiving the live Lambda
+preflight decisions. Both succeeded; no provider-side mutation was attempted.
+No financial records, account identifiers or credentials were forwarded to AWS
+or recorded in GitHub. The account preflight remains a trusted-host-mediated
+integration, not a continuously running connector proxy or a guarantee that
+changes outside Trace will be blocked. The template was locally compiled and
+AWS validated. As with the initial sandbox deployment, unavailable local
+cfn-lint/cfn-guard checks were not run; no account-level CloudTrail trail was
+observed during the initial deployment.
