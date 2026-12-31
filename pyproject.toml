@@ -9,8 +9,12 @@ description = "Synthetic tool-call integrity benchmark and policy verifier"
 requires-python = ">=3.10"
 dependencies = []
 
+[project.optional-dependencies]
+gateway = ["uvicorn>=0.34,<1"]
+
 [project.scripts]
 traceproof = "traceproof.__main__:main"
+trace-gateway = "traceproof.gateway_server:main"
 
 [tool.setuptools.packages.find]
 include = ["traceproof*"]

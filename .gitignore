@@ -13,3 +13,11 @@ public/
 htmlcov/
 .env
 .env.local
+
+# Local gateway secrets and state (keep provisioned credentials outside the repository)
+*.token
+credentials.json
+*.sqlite
+*.sqlite-*
+*.sqlite.lock
+*.pem
