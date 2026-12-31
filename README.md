@@ -183,6 +183,12 @@ writes were rejected and the original receipt remained unchanged. The full
 gateway integration was tested locally; this is not a live payment or
 production deployment. See [reproduction instructions and measured scope](research/AWS-SANDBOX-001.md).
 
+### Scoped gateway capabilities
+
+The trusted gateway derives actor identity from signed, expiring workflow-scoped
+agent and approver capabilities instead of accepting actor labels from the model.
+See [the threat model and verification scope](research/GATEWAY-001.md).
+
 ## Related projects and feedback
 
 [Probe](https://github.com/sotextual/probe) discovers chatbot policy failures; [Shipgate](https://github.com/sotextual/shipgate) evaluates model or prompt changes before release. Trace addresses a different boundary: individual tool actions and side effects during agent execution.
