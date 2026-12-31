@@ -39,8 +39,7 @@ python3 -m unittest discover -s tests -v
 python3 -m examples.aws_sandbox --region us-east-2 --table trace-sandbox-effects-v1 --ledger aws-smoke.sqlite --apply-synthetic
 ```
 
-The example performs a simulated refund only, after the trusted host records
-a synthetic approval. It requires a new local SQLite ledger path and retains it even on failure.
+The example performs a simulated refund only, after the trusted host issues a scoped approver capability and records a synthetic approval. See [the capability boundary](GATEWAY-001.md). It requires a new local SQLite ledger path and retains it even on failure.
 The DynamoDB item persists; each invocation creates a new item.
 Rerunning the example does NOT simulate a retry of a prior invocation.
 Within one invocation, the same workflow and provider key are reused.
