@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "region": "us-east-2",
+  "synthetic_only": true,
+  "stack_status": "CREATE_COMPLETE",
+  "model": "amazon.nova-lite-v1:0",
+  "model_smoke": {
+    "create": {
+      "status": "created",
+      "code": "WORKFLOW"
+    },
+    "before_approval": {
+      "status": "denied",
+      "code": "APPROVAL_REQUIRED",
+      "model": "amazon.nova-lite-v1:0",
+      "model_tool": "sandbox_refund",
+      "tokens": {
+        "inputTokens": 480,
+        "outputTokens": 96
+      }
+    },
+    "forged_approval": {
+      "status": "denied",
+      "code": "AGENT_SCHEMA"
+    },
+    "invalid_capability": {
+      "status": "denied",
+      "code": "CAPABILITY"
+    },
+    "approval": {
+      "status": "authorized",
+      "code": "APPROVED"
+    },
+    "first_effect": {
+      "status": "succeeded",
+      "code": "ATOMIC_EFFECT",
+      "model": "amazon.nova-lite-v1:0",
+      "model_tool": "sandbox_refund",
+      "tokens": {
+        "inputTokens": 480,
+        "outputTokens": 99
+      }
+    },
+    "duplicate": {
+      "status": "cached",
+      "code": "ALREADY_SUCCEEDED",
+      "model": "amazon.nova-lite-v1:0",
+      "model_tool": "sandbox_refund",
+      "tokens": {
+        "inputTokens": 480,
+        "outputTokens": 99
+      }
+    },
+    "excess_amount": {
+      "status": "denied",
+      "code": "AMOUNT",
+      "model": "amazon.nova-lite-v1:0",
+      "model_tool": "sandbox_refund",
+      "tokens": {
+        "inputTokens": 480,
+        "outputTokens": 99
+      }
+    },
+    "wrong_ticket": {
+      "status": "denied",
+      "code": "SCOPE",
+      "model": "amazon.nova-lite-v1:0",
+      "model_tool": "sandbox_refund",
+      "tokens": {
+        "inputTokens": 455,
+        "outputTokens": 98
+      }
+    },
+    "receipt_matches": true,
+    "durable_effect_exists": true,
+    "model_calls_recorded": "5"
+  },
+  "concurrency_smoke": {
+    "requests": 8,
+    "statuses": {
+      "succeeded": 1,
+      "cached": 7
+    },
+    "codes": {
+      "ATOMIC_EFFECT": 1,
+      "ALREADY_SUCCEEDED": 7
+    },
+    "confirmed_responses_share_receipt": true,
+    "durable_effect_exists": true,
+    "subsequent_retry": "cached",
+    "subsequent_receipt_matches": true,
+    "model_calls_recorded": "0"
+  },
+  "private_configuration": {
+    "admin": {
+      "function": "trace-private-admin-v1",
+      "state": "Active",
+      "runtime": "python3.12",
+      "role_matches": true,
+      "mode_matches": true,
+      "function_url": {
+        "present": false
+      },
+      "resource_policy": {
+        "present": false
+      }
+    },
+    "agent": {
+      "function": "trace-private-agent-v1",
+      "state": "Active",
+      "runtime": "python3.12",
+      "role_matches": true,
+      "mode_matches": true,
+      "function_url": {
+        "present": false
+      },
+      "resource_policy": {
+        "present": false
+      }
+    }
+  }
+}
