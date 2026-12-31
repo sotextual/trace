@@ -8,9 +8,11 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 core = (root / "traceproof/core.py").read_text()
+account = (root / "traceproof/account_policy.py").read_text()
 gateway = (root / "traceproof/cloud_gateway.py").read_text()
 assert gateway.count("from .core import Gate, Task\n") == 1
-source = core + "\n\n" + gateway.replace("from .core import Gate, Task\n", "")
+assert gateway.count("from .account_policy import AccountPolicy\n") == 1
+source = core + "\n\n" + account + "\n\n" + gateway.replace("from .core import Gate, Task\n", "").replace("from .account_policy import AccountPolicy\n", "")
 compile(source, "index.py", "exec")
 sub = lambda value: {"Fn::Sub": value}
 ref = lambda value: {"Ref": value}
@@ -18,11 +20,13 @@ context = "com.aws.cloudformation.Context"
 
 template = {
     "AWSTemplateFormatVersion": "2010-09-09",
-    "Description": "Private Trace synthetic gateway: separate IAM entry points, atomic DynamoDB effects and bounded Bedrock tool proposals.",
+    "Description": "Private Trace gateway: synthetic effects, bounded Bedrock proposals, and scoped read-only connector preflight.",
     "Metadata": {"AWSToolsMetrics": {"AWSAgentToolkit": "aws-cloudformation@3"},
-                 context: {"must": ["No public URL or resource-based invocation grant", "Synthetic data only",
-                                    "Separate admin and agent execution roles"], "ref": ["research/CLOUD-GATEWAY-001.md"]}},
+                 context: {"must": ["No public URL or resource-based invocation grant", "Synthetic effects only; account preflight receives operation metadata, never financial records",
+                                    "Separate admin and agent execution roles"], "ref": ["research/CLOUD-GATEWAY-001.md", "research/ACCOUNT-POLICY-001.md"]}},
     "Parameters": {
+        "GitHubRepository": {"Type": "String", "Description": "Trusted owner/repository scope for read-only preflight",
+                             "AllowedPattern": "[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"},
         "StateTableName": {"Type": "String", "Default": "trace-private-workflows-v1",
                            "AllowedPattern": "[A-Za-z0-9_.-]{3,255}"},
         "EffectTableName": {"Type": "String", "Default": "trace-sandbox-effects-v1",
@@ -44,7 +48,8 @@ for mode in ("admin", "agent"):
             "Code": {"ZipFile": source},
             "Timeout": 10 if mode == "admin" else 25, "MemorySize": 256,
             "Environment": {"Variables": {"TRACE_MODE": mode, "TRACE_STATE_TABLE": ref("StateTableName"),
-                                          "TRACE_EFFECT_TABLE": ref("EffectTableName")}},
+                                          "TRACE_EFFECT_TABLE": ref("EffectTableName"),
+                                          "TRACE_GITHUB_REPOSITORY": ref("GitHubRepository")}},
             "Tags": [{"Key": "Project", "Value": "Trace"}, {"Key": "Environment", "Value": "sandbox"}],
         }
     }
