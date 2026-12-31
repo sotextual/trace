@@ -18,6 +18,12 @@ Trace retrospectively audited 1,020 held-out, published [tau-bench](https://gith
 
 The customers in these conversations were simulated, and Trace checked the runs afterwards. It hasn't guarded a live agent yet. [Method, all numbers and limits](research/REAL-TRACES-003.md).
 
+## Live enforcement gateway (pilot)
+
+The separate authenticated gateway owns tool dispatch, not just replay decisions. It separates registrar, approver, agent and operator credentials, binds each credential to explicitly authorized workflow IDs, and reserves effects durably before contacting a fixed HTTPS provider adapter. Unknown outcomes remain held until a trusted operator reconciles them. The existing benchmark and `/verify` service remain research tools.
+
+[Gateway architecture, setup, security model and deployment checklist](docs/GATEWAY.md). The gateway has local adversarial and TLS integration tests but has not been connected to a real payments or messaging provider, externally audited, or operated at production scale. It is a single-node pilot, not a certified security product.
+
 ## Quick start
 
 Requires Python 3.10+ and no third-party runtime dependencies. Clone the repository (or open Terminal in the extracted project folder):

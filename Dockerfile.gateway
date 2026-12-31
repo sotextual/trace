@@ -1,0 +1,12 @@
+# Live gateway, distinct from the offline verifier's Dockerfile.
+FROM python:3.12-slim
+WORKDIR /build
+COPY pyproject.toml ./
+COPY traceproof ./traceproof
+RUN pip install --no-cache-dir '.[gateway]' && useradd --uid 10001 --create-home trace \
+    && mkdir /data && chown 10001:10001 /data
+WORKDIR /home/trace
+USER 10001
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 TRACE_HOST=0.0.0.0 PORT=8080 TRACE_GATEWAY_DB=/data/gateway.sqlite
+EXPOSE 8080
+ENTRYPOINT ["python", "-m", "traceproof.gateway_server"]
