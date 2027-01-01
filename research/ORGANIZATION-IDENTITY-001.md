@@ -63,3 +63,7 @@ production rollout. No real GitHub mutations or financial APIs are enabled.
 Full local test suite: 166 passes including SDK ambiguous-response behavior,
 role/ARN validation, and checks that all three policies are unattached and
 grant only exact function invocation.
+
+## AWS verification — 2027-01-01
+
+The `trace-organization-callers` CloudFormation stack in us-east-2 reached CREATE_COMPLETE. ValidateTemplate succeeded and no validation errors were returned by DescribeEvents. The three deployed managed policy documents each allow only the exact corresponding private Lambda invocation ARN. GetPolicy returned attachment count zero for all three; no existing identity or provider permission was modified. Independent identity assignment and invocation tests remain pending. Local cfn-lint/cfn-guard were unavailable and skipped by approval for this sandbox; the full local application regression suite passed 166 tests.
