@@ -13,3 +13,5 @@ public/
 htmlcov/
 .env
 .env.local
+
+*.tar.gz
