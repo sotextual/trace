@@ -117,3 +117,42 @@ lost claim/completion responses, provider failure, audit corruption and
 truncation, HTTP endpoint constraints, role policy and inline code loading.
 These use contract fakes, not a deployed DynamoDB or GitHub API. No
 production guarantee or live credential enforcement is asserted.
+
+## Sandbox deployment and live verification — 2027-01-01
+
+The opt-in credential broker and dedicated alert stack were provisioned in
+Ohio (us-east-2) separately from the existing Trace sandbox. Both reached
+CREATE_COMPLETE; DescribeEvents returned no validation errors. The alert
+stack template is `infra/trace-broker-alerts.json`. AWS ValidateTemplate
+passed; full cfn-lint/cfn-guard checks were unavailable and explicitly
+skipped for this sandbox. No account-level CloudTrail trail was returned,
+so independent invocation attribution remains incomplete.
+
+- Local regression suite: 131/131 passed. The broker PR's two GitHub
+  workflows and Vercel check passed at the pre-alert-template revision.
+- A dedicated empty Secrets Manager secret was created. At the time of this
+  verification it had no AWSCURRENT version; a real provider read has not
+  succeeded and provider-side credential scope has not been verified.
+- Live invalid actions (including deletion, commit, cross-repository scope,
+  financial-provider substitution, and a forged approver operation) were
+  denied. An unknown approval returned APPROVAL_UNAVAILABLE.
+- A valid approval was issued. Of five simultaneous executor invocations,
+  four returned CLAIM_NOT_CONFIRMED. One consumed the approval and returned
+  EXECUTION_UNKNOWN with the empty secret. No provider mutation was attempted.
+- DynamoDB contained three events (approval, claim, result); their links
+  matched and the result tip matched the separate CloudWatch checkpoint.
+  This checks links and checkpoint agreement, not independent immutable
+  anchoring or a provider-signed outcome.
+- Six CloudWatch alarms are configured with the dedicated encrypted SNS
+  topic; the encrypted SQS test receiver has a confirmed subscription.
+  CloudWatch action history confirmed successful execution for the
+  executor uncertainty alarm and the queue returned a matching ALARM
+  notification from that topic. Duplicate SQS deliveries are possible.
+  No personal email or other external notification recipient was added.
+
+The operator must enter a fine-grained GitHub token directly in Secrets
+Manager, then a fresh approval and live read can verify provider access.
+The independent caller IAM identities, external audit anchoring and
+CloudTrail data events are still production prerequisites. The legacy
+sandbox is unchanged. Costs may include Lambda, CloudWatch, on-demand
+DynamoDB/PITR, Secrets Manager, KMS, SNS and SQS.
