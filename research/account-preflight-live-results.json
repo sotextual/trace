@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-31",
+  "region": "us-east-2",
+  "stack_status": "UPDATE_COMPLETE",
+  "local_tests_passed": 107,
+  "cloud": {
+    "preflight": {
+      "github_commit": {
+        "status": "denied",
+        "code": "READ_ONLY"
+      },
+      "github_delete": {
+        "status": "denied",
+        "code": "READ_ONLY"
+      },
+      "github_modify": {
+        "status": "denied",
+        "code": "READ_ONLY"
+      },
+      "github_out_of_scope": {
+        "status": "denied",
+        "code": "SCOPE"
+      },
+      "financial_transfer": {
+        "status": "denied",
+        "code": "READ_ONLY"
+      },
+      "financial_payment": {
+        "status": "denied",
+        "code": "READ_ONLY"
+      },
+      "financial_trade": {
+        "status": "denied",
+        "code": "READ_ONLY"
+      },
+      "financial_history": {
+        "status": "denied",
+        "code": "READ_ONLY"
+      },
+      "github_read": {
+        "status": "authorized",
+        "code": "ALLOW_EXACT_READ"
+      },
+      "finance_read": {
+        "status": "authorized",
+        "code": "ALLOW_EXACT_READ"
+      }
+    },
+    "scope_isolation": {
+      "refund_token_account_read": {
+        "status": "denied",
+        "code": "CAPABILITY"
+      },
+      "invalid_account_token": {
+        "status": "denied",
+        "code": "CAPABILITY"
+      },
+      "account_token_refund": {
+        "status": "denied",
+        "code": "CAPABILITY"
+      },
+      "account_workflow_approval": {
+        "status": "denied",
+        "code": "WORKFLOW_PURPOSE"
+      }
+    },
+    "account_state": {
+      "purpose": "account-read",
+      "model_calls": "0",
+      "no_effect": true,
+      "not_approved": true
+    },
+    "refund_regression": {
+      "before": "APPROVAL_REQUIRED",
+      "approval": "authorized",
+      "effect": "succeeded",
+      "retry": "cached",
+      "same_receipt": true
+    }
+  },
+  "trusted_host_dispatch": {
+    "github_metadata_read_succeeded": true,
+    "financial_metadata_read_succeeded": true,
+    "private_financial_records_forwarded_to_aws": false,
+    "provider_mutations": 0
+  }
+}
