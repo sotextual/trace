@@ -86,6 +86,17 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+class ProviderFailure(Exception):
+    """A fixed diagnostic label; never stores raw response or exception text."""
+    CODES = frozenset({"SECRET_UNAVAILABLE", "CREDENTIAL_FORMAT", "PROVIDER_AUTH",
+                       "PROVIDER_ACCESS", "PROVIDER_HTTP", "PROVIDER_NETWORK",
+                       "PROVIDER_RESPONSE", "PROVIDER_UNKNOWN"})
+
+    def __init__(self, code):
+        self.code = code if code in self.CODES else "PROVIDER_UNKNOWN"
+        super().__init__(self.code)
+
+
 class GitHubMetadata:
     """Exactly one fixed HTTPS GET; never follows redirects or returns raw data."""
     def __init__(self, secret_loader, opener=None):
@@ -95,19 +106,34 @@ class GitHubMetadata:
     def __call__(self, repo):
         if not REPOSITORY.fullmatch(repo) or any(p in (".", "..") for p in repo.split("/")):
             raise ValueError("Invalid repository")
-        token = self.secret_loader()
+        try:
+            token = self.secret_loader()
+        except Exception:
+            raise ProviderFailure("SECRET_UNAVAILABLE") from None
         if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_]{20,512}", token):
-            raise ValueError("Invalid credential")
+            raise ProviderFailure("CREDENTIAL_FORMAT")
         request = urllib.request.Request("https://api.github.com/repos/" + repo,
             headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
                      "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Trace-Credential-Gateway"},
             method="GET")
-        with self.opener.open(request, timeout=8) as result:
-            if result.status != 200:
-                raise ValueError("Provider rejected request")
-            payload = json.loads(result.read(65537))
-            if not isinstance(payload, dict) or payload.get("full_name") != repo:
-                raise ValueError("Unexpected repository")
+        try:
+            with self.opener.open(request, timeout=8) as result:
+                if result.status != 200:
+                    raise ProviderFailure("PROVIDER_HTTP")
+                data = result.read(65537)
+                if len(data) > 65536:
+                    raise ProviderFailure("PROVIDER_RESPONSE")
+                payload = json.loads(data)
+                if not isinstance(payload, dict) or payload.get("full_name") != repo:
+                    raise ProviderFailure("PROVIDER_RESPONSE")
+        except urllib.error.HTTPError as error:
+            code = ("PROVIDER_AUTH" if error.code == 401 else
+                    "PROVIDER_ACCESS" if error.code in (403, 404) else "PROVIDER_HTTP")
+            raise ProviderFailure(code) from None
+        except (urllib.error.URLError, TimeoutError, OSError):
+            raise ProviderFailure("PROVIDER_NETWORK") from None
+        except (ValueError, TypeError):
+            raise ProviderFailure("PROVIDER_RESPONSE") from None
         # No raw provider data crosses the broker boundary.
 
 
@@ -182,8 +208,10 @@ class CredentialGateway:
             else:
                 self.provider(self.repository)
                 result = "succeeded"
+        except ProviderFailure as failure:
+            self.checkpoint({"trace_code": "PROVIDER_ERROR", "failure": failure.code})
         except Exception:
-            self._emit("PROVIDER_ERROR")
+            self.checkpoint({"trace_code": "PROVIDER_ERROR", "failure": "PROVIDER_UNKNOWN"})
         finished = event_row(identifier, "result", int(self.clock()), claim["hash"],
                              request=approved["request"], outcome=result)
         try:
