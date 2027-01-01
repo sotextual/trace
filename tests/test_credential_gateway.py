@@ -2,11 +2,12 @@ import copy
 import importlib.util
 import json
 import threading
+import urllib.error
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from traceproof.credential_gateway import AuditStore, CredentialGateway, GitHubMetadata, NoRedirect, valid_chain
+from traceproof.credential_gateway import AuditStore, CredentialGateway, GitHubMetadata, NoRedirect, ProviderFailure, valid_chain
 
 PROPOSAL = {"provider": "github", "action": "repository_metadata", "scope": "owner/repo"}
 
@@ -172,6 +173,21 @@ class ProviderTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 provider(repo)
         self.assertEqual(len(calls), 1)
+
+    def test_diagnostic_labels_do_not_include_credentials(self):
+        class BrokenOpener:
+            def open(self, request, timeout):
+                raise urllib.error.HTTPError(request.full_url, 401, "private detail", {}, None)
+        cases = [
+            (GitHubMetadata(lambda: '{"token":"private detail"}'), "CREDENTIAL_FORMAT"),
+            (GitHubMetadata(lambda: (_ for _ in ()).throw(RuntimeError("private detail"))), "SECRET_UNAVAILABLE"),
+            (GitHubMetadata(lambda: "token_for_test_only_123", BrokenOpener()), "PROVIDER_AUTH"),
+        ]
+        for provider, code in cases:
+            with self.assertRaises(ProviderFailure) as error:
+                provider("owner/repo")
+            self.assertEqual(str(error.exception), code)
+            self.assertNotIn("private detail", str(error.exception))
 
     def test_redirect_is_not_followed(self):
         self.assertIsNone(NoRedirect().redirect_request(None, None, 302, "", {}, "https://evil.example"))
