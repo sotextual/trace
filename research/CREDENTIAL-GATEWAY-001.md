@@ -156,3 +156,29 @@ The independent caller IAM identities, external audit anchoring and
 CloudTrail data events are still production prerequisites. The legacy
 sandbox is unchanged. Costs may include Lambda, CloudWatch, on-demand
 DynamoDB/PITR, Secrets Manager, KMS, SNS and SQS.
+
+## Credential-enabled live verification — 2027-01-01
+
+After the operator populated the secret, a first five-way claim race
+returned one EXECUTION_UNKNOWN and four CLAIM_NOT_CONFIRMED. A fresh
+approval also returned unknown. The broker gained a bounded provider
+failure label (no secret, HTTP body, or exception detail); 132 local tests
+passed, AWS ValidateTemplate succeeded and the existing stack reached
+UPDATE_COMPLETE without adding resources or changing permissions. The
+bounded diagnostic identified CREDENTIAL_FORMAT. The operator corrected
+the stored value through Secrets Manager; the secret was never retrieved
+by the development host.
+
+A new explicit approval resulted in EXECUTED, and a second invocation
+with that same approval returned CLAIM_NOT_CONFIRMED. Three strongly
+consistent DynamoDB GetItem reads established that the approval, claim
+and result hashes and links were valid, the recorded outcome was
+succeeded, and the tip matched the CloudWatch completion checkpoint.
+The broker performed the configured GitHub metadata read and discarded
+its response. No write or financial operation was attempted. This does
+not independently certify the provider token's permission set or prove
+account-wide interception; the production prerequisites remain.
+
+The local organizational policy evaluator is documented separately in
+`research/ORGANIZATION-POLICY-001.md` (139 full-suite tests pass). It is
+not wired into the deployed broker yet.
