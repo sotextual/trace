@@ -207,3 +207,5 @@ system or a general AI safety benchmark. [AWS deployment and evidence](research/
 Independent reproductions, counterexamples and feedback from agent-framework maintainers are especially useful. Please use [GitHub issues](https://github.com/sotextual/trace/issues) with a minimal synthetic trace, expected decision and actual result; do not include customer data or credentials.
 
 [Docker quick start](DOCKER.md) · [Archive offline Docker benchmarks in AWS S3 or Google Cloud Storage](BENCHMARK-STORAGE.md)
+
+[Working paper](paper/trace.pdf) · [Results and reproduction instructions](paper/)

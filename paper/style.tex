@@ -1,0 +1,11 @@
+\documentclass[10pt,letterpaper,twocolumn]{article}
+\usepackage[margin=.83in,headheight=13pt,columnsep=.29in]{geometry}
+\usepackage{mathptmx,amsmath,booktabs,microtype,fancyhdr,graphicx}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\footnotesize\scshape \project\quad /\quad Research note}\fancyhead[R]{\footnotesize Working paper\quad\thepage}
+\setlength\parindent{1em}\setlength\parskip{3pt}\raggedbottom
+\newcommand{\sect}[1]{\par\vspace{7pt}{\centering\large\scshape #1\par}\vspace{3pt}\noindent}
+\newcommand{\start}[2]{\begin{document}\twocolumn[{\centering {\fontsize{21}{24}\selectfont\bfseries #1\par}\vspace{6pt}{\large #2\par}\vspace{10pt}Jana Shelomi Domingo\quad $\cdot$\quad Fordham University\par\vspace{17pt}}]}
+\newcommand{\tbl}[1]{\par\vspace{6pt}{\centering\small\scshape #1\par}\vspace{3pt}}
+\newcommand{\refs}{\sect{References and artifacts}\small\setlength{\parindent}{0pt}}
+\newcommand{\note}{\par\medskip\footnotesize\textit{Draft disclosure.} AI assistance was used for analysis, code and manuscript preparation. Author review pending.}
