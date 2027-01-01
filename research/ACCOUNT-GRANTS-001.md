@@ -73,3 +73,37 @@ These are local regression and packaging checks, not live AWS validation
 of the new grant protocol. No new provider mutation or account access
 was attempted, and the currently deployed stack still uses the previous
 account preflight version until this revision is explicitly deployed.
+
+## Live verification — 2027-01-01
+
+The existing IAM-private `trace-private` stack in `us-east-2` was updated
+with this revision. CloudFormation ValidateTemplate succeeded and the
+stack reached UPDATE_COMPLETE. The local regression suite was rerun:
+117/117 tests passed. No new resources or permissions were added.
+
+| Live probe | Observed result |
+| --- | --- |
+| Claim for a different allowed operation | GRANT_UNAVAILABLE |
+| Claim from another workflow | GRANT_UNAVAILABLE |
+| Issue grant for unauthorized commit action | READ_ONLY |
+| Eight concurrent claims of one grant | 1 GRANT_CLAIMED, 7 GRANT_UNAVAILABLE |
+| Completion with forged claim ID | AUDIT_NOT_CONFIRMED |
+| Separate financial account read claim | GRANT_CLAIMED |
+| Authorized GitHub repository metadata read | Succeeded |
+| Authorized financial linked-account metadata read | Succeeded |
+| Completion of both confirmed reads | AUDIT_RECORDED for each |
+| Duplicate completion | AUDIT_NOT_CONFIRMED |
+
+Strongly consistent DynamoDB reads confirmed both grants were claimed and
+completed, with matching outcome labels and no raw capability stored in
+either grant row. Only bounded outcome labels were sent back to Trace;
+no raw connector response, account identifiers, or credential is published
+here. No provider mutation, transfer, or financial transaction was attempted.
+
+The observed concurrency result tests atomic redemption of one grant, not
+cross-grant exactly-once guarantees. The expiry and lost-response cases
+above remain local regression evidence, not additional live fault-injection
+results. The two actual provider calls were host-mediated, not intercepted
+at provider level. Production deployment would require routing every
+protected operation through an independently enforced gateway and limiting
+provider credentials accordingly.
