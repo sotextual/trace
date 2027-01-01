@@ -16,9 +16,9 @@ Trace now includes a locally runnable multi-tenant policy gateway with independe
 python3 -m traceproof.organization_demo
 ```
 
-The separate AWS credential broker has a verified authenticated GitHub metadata read, single-use claim and encrypted alarm delivery. The organizational gateway is **not yet deployed** to AWS; it is a local reference with explicit production prerequisites. No account-wide interception or real provider mutation is claimed.
+The separate AWS credential broker has a verified authenticated GitHub metadata read, single-use claim and encrypted alarm delivery. The organizational reference also has a separate **deployed IAM-only AWS pilot** with two reviewer functions, atomic synthetic execution and verified durable evidence. The broader local API and dynamic policy lifecycle remain reference components; separate caller identities have not yet been assigned. No account-wide interception or real provider mutation is claimed.
 
-[Phase 3 architecture and quick start](research/ORGANIZATION-GATEWAY-001.md) · [Live AWS verification](research/CREDENTIAL-GATEWAY-001.md)
+[Phase 3 architecture and quick start](research/ORGANIZATION-GATEWAY-001.md) · [AWS organizational pilot](research/ORGANIZATION-CLOUD-001.md) · [Phase 4 AWS SDK and identity onboarding](research/ORGANIZATION-IDENTITY-001.md) · [Live credential broker verification](research/CREDENTIAL-GATEWAY-001.md)
 
 ## Held-out tool-call audit
 
