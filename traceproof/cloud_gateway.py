@@ -14,6 +14,7 @@ import uuid
 
 from .core import Gate, Task
 from .account_policy import AccountPolicy
+from .account_grants import AccountGrantStore
 
 MODEL = "amazon.nova-lite-v1:0"
 AMOUNT = 2000
@@ -54,6 +55,7 @@ class CloudGateway:
         self.effect_table = effect_table
         self.clock = clock
         self.account_policy = AccountPolicy(github_repository) if github_repository is not None else None
+        self.account_grants = AccountGrantStore(db, state_table, clock)
 
     def _now(self):
         return int(self.clock())
@@ -222,10 +224,38 @@ class CloudGateway:
         decision = self.account_policy.inspect(proposal)
         return response("authorized" if decision.allowed else "denied", decision.code)
 
+    def grant_account(self, event):
+        """Authorize/claim/audit an exact read, never dispatch provider data."""
+        if self.account_policy is None:
+            return denied("ACCOUNT_POLICY_DISABLED")
+        op = event["op"]
+        fields = {"op", "workflow", "capability", "proposal"}
+        if op in ("account_claim", "account_complete"):
+            fields.add("grant")
+        if op == "account_complete":
+            fields.update(("claim", "outcome"))
+        if not exact(event, fields):
+            return denied("AGENT_SCHEMA")
+        workflow, proposal = event["workflow"], event["proposal"]
+        parent = self._authenticated(workflow, event["capability"], purpose="account-read")
+        if parent is None:
+            return denied("CAPABILITY")
+        decision = self.account_policy.inspect(proposal)
+        if not decision.allowed:
+            return denied(decision.code)
+        if op == "account_issue":
+            return self.account_grants.issue(workflow, parent, proposal)
+        if op == "account_claim":
+            return self.account_grants.claim(workflow, event["grant"], proposal)
+        return self.account_grants.complete(workflow, event["grant"], event["claim"],
+                                            proposal, event["outcome"])
+
     def agent(self, event):
         if not isinstance(event, dict):
             return denied("AGENT_SCHEMA")
         op = event.get("op")
+        if op in ("account_issue", "account_claim", "account_complete"):
+            return self.grant_account(event)
         if op == "account_preflight" and exact(event, ("op", "workflow", "capability", "proposal")):
             return self.preflight_account(event["workflow"], event["capability"], event["proposal"])
         if op == "run" and exact(event, ("op", "workflow", "capability", "scenario")):
