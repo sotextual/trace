@@ -1,0 +1,618 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Phase 3 private organizational governance pilot: role-separated review and atomic synthetic execution",
+  "Metadata": {
+    "AWSToolsMetrics": {
+      "AWSAgentToolkit": "aws-cloudformation@3"
+    },
+    "com.aws.cloudformation.Context": {
+      "must": [
+        "No public endpoint",
+        "Synthetic execution only",
+        "Assign caller invoke permissions independently"
+      ],
+      "ref": [
+        "research/ORGANIZATION-CLOUD-001.md"
+      ]
+    }
+  },
+  "Parameters": {
+    "Tenant": {
+      "Type": "String",
+      "Default": "pilot",
+      "AllowedPattern": "[A-Za-z0-9_.-]{1,100}"
+    },
+    "Scope": {
+      "Type": "String",
+      "Default": "sandbox/repository",
+      "AllowedPattern": "[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"
+    },
+    "RequestTTL": {
+      "Type": "Number",
+      "Default": 3600,
+      "MinValue": 1,
+      "MaxValue": 86400
+    }
+  },
+  "Resources": {
+    "EvidenceTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "Properties": {
+        "BillingMode": "PAY_PER_REQUEST",
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "event_id",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "event_id",
+            "KeyType": "HASH"
+          }
+        ],
+        "SSESpecification": {
+          "SSEEnabled": true
+        },
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": true
+        },
+        "DeletionProtectionEnabled": true
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Separate durable approval and claim records",
+          "must": [
+            "No runtime delete/update",
+            "Retain evidence"
+          ]
+        }
+      },
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain"
+    },
+    "AgentLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${AWS::StackName}-agent"
+        },
+        "RetentionInDays": 30
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Bounded audit checkpoint logs",
+          "must": [
+            "Never log credentials or raw events"
+          ]
+        }
+      },
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain"
+    },
+    "AgentRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "Phase3StagePermissions",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-agent:log-stream:*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:GetItem",
+                    "dynamodb:ConditionCheckItem"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "EvidenceTable",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "ForAllValues:StringLike": {
+                      "dynamodb:LeadingKeys": [
+                        {
+                          "Fn::Sub": "proposal#${Tenant}#*"
+                        },
+                        {
+                          "Fn::Sub": "engineering#${Tenant}#*"
+                        },
+                        {
+                          "Fn::Sub": "security#${Tenant}#*"
+                        }
+                      ]
+                    },
+                    "Null": {
+                      "dynamodb:LeadingKeys": "false"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:PutItem"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "EvidenceTable",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "ForAllValues:StringLike": {
+                      "dynamodb:LeadingKeys": [
+                        {
+                          "Fn::Sub": "proposal#${Tenant}#*"
+                        },
+                        {
+                          "Fn::Sub": "claim#${Tenant}#*"
+                        },
+                        {
+                          "Fn::Sub": "result#${Tenant}#*"
+                        }
+                      ]
+                    },
+                    "Null": {
+                      "dynamodb:LeadingKeys": "false"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Separate runtime stage and tenant permissions",
+          "must": [
+            "Agent cannot write reviewer rows",
+            "Reviewers cannot write claims",
+            "No provider or secret permissions"
+          ]
+        }
+      }
+    },
+    "AgentFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${AWS::StackName}-agent"
+        },
+        "Runtime": "python3.12",
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "AgentRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "ZipFile": "import base64,zlib\nexec(compile(zlib.decompress(base64.b64decode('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')), 'index.py', 'exec'),globals())\n"
+        },
+        "Timeout": 15,
+        "MemorySize": 256,
+        "ReservedConcurrentExecutions": 5,
+        "Environment": {
+          "Variables": {
+            "TRACE_TENANT": {
+              "Ref": "Tenant"
+            },
+            "TRACE_SCOPE": {
+              "Ref": "Scope"
+            },
+            "TRACE_REQUEST_TTL": {
+              "Ref": "RequestTTL"
+            },
+            "TRACE_SUBJECT": "agent",
+            "TRACE_TABLE": {
+              "Ref": "EvidenceTable"
+            }
+          }
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "IAM-only synchronous invocation; fixed actor identity",
+          "must": [
+            "No public URL",
+            "Separate caller IAM permissions required"
+          ]
+        }
+      },
+      "DependsOn": [
+        "AgentLogs"
+      ]
+    },
+    "EngineeringLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${AWS::StackName}-engineering"
+        },
+        "RetentionInDays": 30
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Bounded audit checkpoint logs",
+          "must": [
+            "Never log credentials or raw events"
+          ]
+        }
+      },
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain"
+    },
+    "EngineeringRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "Phase3StagePermissions",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-engineering:log-stream:*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:GetItem"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "EvidenceTable",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "ForAllValues:StringLike": {
+                      "dynamodb:LeadingKeys": [
+                        {
+                          "Fn::Sub": "proposal#${Tenant}#*"
+                        }
+                      ]
+                    },
+                    "Null": {
+                      "dynamodb:LeadingKeys": "false"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:PutItem"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "EvidenceTable",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "ForAllValues:StringLike": {
+                      "dynamodb:LeadingKeys": [
+                        {
+                          "Fn::Sub": "engineering#${Tenant}#*"
+                        }
+                      ]
+                    },
+                    "Null": {
+                      "dynamodb:LeadingKeys": "false"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Separate runtime stage and tenant permissions",
+          "must": [
+            "Agent cannot write reviewer rows",
+            "Reviewers cannot write claims",
+            "No provider or secret permissions"
+          ]
+        }
+      }
+    },
+    "EngineeringFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${AWS::StackName}-engineering"
+        },
+        "Runtime": "python3.12",
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "EngineeringRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "ZipFile": "import base64,zlib\nexec(compile(zlib.decompress(base64.b64decode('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')), 'index.py', 'exec'),globals())\n"
+        },
+        "Timeout": 15,
+        "MemorySize": 256,
+        "ReservedConcurrentExecutions": 5,
+        "Environment": {
+          "Variables": {
+            "TRACE_TENANT": {
+              "Ref": "Tenant"
+            },
+            "TRACE_SCOPE": {
+              "Ref": "Scope"
+            },
+            "TRACE_REQUEST_TTL": {
+              "Ref": "RequestTTL"
+            },
+            "TRACE_SUBJECT": "engineering",
+            "TRACE_TABLE": {
+              "Ref": "EvidenceTable"
+            }
+          }
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "IAM-only synchronous invocation; fixed actor identity",
+          "must": [
+            "No public URL",
+            "Separate caller IAM permissions required"
+          ]
+        }
+      },
+      "DependsOn": [
+        "EngineeringLogs"
+      ]
+    },
+    "SecurityLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${AWS::StackName}-security"
+        },
+        "RetentionInDays": 30
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Bounded audit checkpoint logs",
+          "must": [
+            "Never log credentials or raw events"
+          ]
+        }
+      },
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain"
+    },
+    "SecurityRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "Phase3StagePermissions",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-security:log-stream:*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:GetItem"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "EvidenceTable",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "ForAllValues:StringLike": {
+                      "dynamodb:LeadingKeys": [
+                        {
+                          "Fn::Sub": "proposal#${Tenant}#*"
+                        }
+                      ]
+                    },
+                    "Null": {
+                      "dynamodb:LeadingKeys": "false"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:PutItem"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "EvidenceTable",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "ForAllValues:StringLike": {
+                      "dynamodb:LeadingKeys": [
+                        {
+                          "Fn::Sub": "security#${Tenant}#*"
+                        }
+                      ]
+                    },
+                    "Null": {
+                      "dynamodb:LeadingKeys": "false"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Separate runtime stage and tenant permissions",
+          "must": [
+            "Agent cannot write reviewer rows",
+            "Reviewers cannot write claims",
+            "No provider or secret permissions"
+          ]
+        }
+      }
+    },
+    "SecurityFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${AWS::StackName}-security"
+        },
+        "Runtime": "python3.12",
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "SecurityRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "ZipFile": "import base64,zlib\nexec(compile(zlib.decompress(base64.b64decode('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')), 'index.py', 'exec'),globals())\n"
+        },
+        "Timeout": 15,
+        "MemorySize": 256,
+        "ReservedConcurrentExecutions": 5,
+        "Environment": {
+          "Variables": {
+            "TRACE_TENANT": {
+              "Ref": "Tenant"
+            },
+            "TRACE_SCOPE": {
+              "Ref": "Scope"
+            },
+            "TRACE_REQUEST_TTL": {
+              "Ref": "RequestTTL"
+            },
+            "TRACE_SUBJECT": "security",
+            "TRACE_TABLE": {
+              "Ref": "EvidenceTable"
+            }
+          }
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "IAM-only synchronous invocation; fixed actor identity",
+          "must": [
+            "No public URL",
+            "Separate caller IAM permissions required"
+          ]
+        }
+      },
+      "DependsOn": [
+        "SecurityLogs"
+      ]
+    }
+  },
+  "Outputs": {
+    "AgentArn": {
+      "Description": "Private agent function ARN",
+      "Value": {
+        "Fn::GetAtt": [
+          "AgentFunction",
+          "Arn"
+        ]
+      }
+    },
+    "EngineeringArn": {
+      "Description": "Private engineering function ARN",
+      "Value": {
+        "Fn::GetAtt": [
+          "EngineeringFunction",
+          "Arn"
+        ]
+      }
+    },
+    "SecurityArn": {
+      "Description": "Private security function ARN",
+      "Value": {
+        "Fn::GetAtt": [
+          "SecurityFunction",
+          "Arn"
+        ]
+      }
+    },
+    "EvidenceTableName": {
+      "Description": "Retained private evidence table",
+      "Value": {
+        "Ref": "EvidenceTable"
+      }
+    }
+  }
+}
