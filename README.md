@@ -2,11 +2,23 @@
 
 # Trace
 
-**Audit the actions, not just the answer.** Trace (Python package `traceproof`) is a research prototype for AI agent tool-call authorization, policy verification and pre-execution safeguards.
+**Audit the actions, not just the answer.** Trace (Python package `traceproof`) is a research and engineering project for AI agent tool-call authorization, policy verification, durable approval workflows and pre-execution safeguards.
 
-[Quick start](#quick-start) · [Held-out τ-bench results](research/REAL-TRACES-003.md) · [Offline dashboard source](demo/index.html) · [Durable execution](#durable-execution-prototype-v02)
+[Organizational governance](#organizational-governance-reference) · [Quick start](#quick-start) · [Held-out τ-bench results](research/REAL-TRACES-003.md) · [Offline dashboard source](demo/index.html) · [Durable execution](#durable-execution-prototype-v02)
 
 A support agent may finish a refund successfully while also reading a different customer's ticket or sending a message to the wrong recipient. A narrow final-state check can miss those actions. TraceProof evaluates the ordered actions under an explicit task policy and can block violations in an instrumented mock service.
+
+## Organizational governance reference
+
+Trace now includes a locally runnable multi-tenant policy gateway with independent reviewer quorums, tenant-scoped resource adapters, durable SQLite approval and one-use claim transactions, and a private loopback HTTP API. The runnable demo uses synthetic operations only:
+
+```sh
+python3 -m traceproof.organization_demo
+```
+
+The separate AWS credential broker has a verified authenticated GitHub metadata read, single-use claim and encrypted alarm delivery. The organizational reference also has a separate **deployed IAM-only AWS pilot** with two reviewer functions, atomic synthetic execution and verified durable evidence. The broader local API and dynamic policy lifecycle remain reference components; separate caller identities have not yet been assigned. No account-wide interception or real provider mutation is claimed.
+
+[Phase 3 architecture and quick start](research/ORGANIZATION-GATEWAY-001.md) · [AWS organizational pilot](research/ORGANIZATION-CLOUD-001.md) · [Phase 4 AWS SDK and identity onboarding](research/ORGANIZATION-IDENTITY-001.md) · [Live credential broker verification](research/CREDENTIAL-GATEWAY-001.md)
 
 ## Held-out tool-call audit
 
@@ -16,7 +28,7 @@ Trace retrospectively audited 1,020 held-out, published [tau-bench](https://gith
 - In retrospective replay, the deterministic order-status rule identified all 68 recorded status refusals and flagged none of the other 1,501 change calls for status.
 - The separate agreement heuristic is a word list intended for reporting, not enforcement. Among 80 flagged calls that went through, AI-assisted review labeled 20 violations, 19 borderline cases and 41 false alarms. These labels are provisional.
 
-The customers in these conversations were simulated, and Trace checked the runs afterwards. It hasn't guarded a live agent yet. [Method, all numbers and limits](research/REAL-TRACES-003.md).
+The customers in these conversations were simulated, and Trace checked the runs afterwards. This retrospective experiment was not a live enforcement test. [Method, all numbers and limits](research/REAL-TRACES-003.md).
 
 ## Quick start
 

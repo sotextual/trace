@@ -1,0 +1,129 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Unattached least-privilege caller policies for private Trace organization pilot",
+  "Metadata": {
+    "AWSToolsMetrics": {
+      "AWSAgentToolkit": "aws-cloudformation@3"
+    },
+    "com.aws.cloudformation.Context": {
+      "must": [
+        "No attachment to existing users or roles",
+        "Only corresponding private function invocation",
+        "No credentials or provider rights"
+      ],
+      "ref": [
+        "research/ORGANIZATION-IDENTITY-001.md"
+      ]
+    }
+  },
+  "Parameters": {
+    "PilotStackName": {
+      "Type": "String",
+      "Default": "trace-organization-pilot",
+      "AllowedPattern": "[A-Za-z][A-Za-z0-9-]{1,50}"
+    }
+  },
+  "Resources": {
+    "AgentCallerPolicy": {
+      "Type": "AWS::IAM::ManagedPolicy",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Separately attach to validated agent identity",
+          "must": [
+            "No Users/Roles/Groups attachment",
+            "Exact invoke ARN only"
+          ]
+        }
+      },
+      "Properties": {
+        "Description": "Trace agent caller only",
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": "lambda:InvokeFunction",
+              "Resource": {
+                "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${PilotStackName}-agent"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "EngineeringCallerPolicy": {
+      "Type": "AWS::IAM::ManagedPolicy",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Separately attach to validated engineering identity",
+          "must": [
+            "No Users/Roles/Groups attachment",
+            "Exact invoke ARN only"
+          ]
+        }
+      },
+      "Properties": {
+        "Description": "Trace engineering caller only",
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": "lambda:InvokeFunction",
+              "Resource": {
+                "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${PilotStackName}-engineering"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "SecurityCallerPolicy": {
+      "Type": "AWS::IAM::ManagedPolicy",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Separately attach to validated security identity",
+          "must": [
+            "No Users/Roles/Groups attachment",
+            "Exact invoke ARN only"
+          ]
+        }
+      },
+      "Properties": {
+        "Description": "Trace security caller only",
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": "lambda:InvokeFunction",
+              "Resource": {
+                "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${PilotStackName}-security"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "AgentCallerPolicy": {
+      "Description": "Unattached agent invocation policy ARN",
+      "Value": {
+        "Ref": "AgentCallerPolicy"
+      }
+    },
+    "EngineeringCallerPolicy": {
+      "Description": "Unattached engineering invocation policy ARN",
+      "Value": {
+        "Ref": "EngineeringCallerPolicy"
+      }
+    },
+    "SecurityCallerPolicy": {
+      "Description": "Unattached security invocation policy ARN",
+      "Value": {
+        "Ref": "SecurityCallerPolicy"
+      }
+    }
+  }
+}
