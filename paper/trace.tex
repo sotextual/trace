@@ -1,0 +1,99 @@
+\def\project{Trace}
+\input{style}
+\start{When a Completed Task Conceals a Policy Violation}{An action-level audit of refund and notification workflows}
+\noindent\textbf{\textit{Abstract}---A support agent can issue the correct refund and still disclose information to the wrong person. We compare a completion check with an ordered action verifier on 260 synthetic workflows. The completion check misses 120 of 180 unsafe workflows. The verifier flags all 180 and accepts 80 safe controls. Enforcement leaves the aggregate completion count unchanged, yet reverses 80 individual outcomes. We explain this cancellation and examine how a separate retrospective retail audit complicates the interpretation of a flag.}
+
+\sect{I. The observation problem}
+A customer receives one confirmation and a refund in the exact amount requested. The agent then sends a second message to an unrelated address. The first recipient's records alone cannot distinguish this history from the intended workflow. A test that checks only those records will accept both.
+
+How often do the selected completion criteria hide a policy violation in a controlled suite? When a gate intercepts an action, can the remaining steps still complete the task? This distinction matters because a gate could prevent every unwanted action simply by rejecting every request.
+
+\sect{II. Two decision rules}
+Let $x$ specify a tenant, ticket, amount $a$ and intended recipient. For an event sequence $e_{1:T}$, let $R$ be the sum of refunds on that ticket within the tenant and $M$ the number of messages sent in scope to that recipient. The simulator [1] reports completion when
+\begin{equation}
+ C(x,e)=\mathbf{1}\{R=a\}\,\mathbf{1}\{M=1\}.
+\end{equation}
+The baseline flags a workflow if $C=0$. It does not count reads or messages to other recipients. A second rule examines arguments and preceding events at each step. With $g_t=1$ for an allowed action, the verifier's alarm is
+\begin{equation}
+ V(x,e)=1-\prod_{t=1}^{T} g_t(x,e_{1:t}).
+\end{equation}
+\newpage
+\noindent If two histories have identical $(R,M)$ but different policy labels, any classifier using only $(R,M)$ must assign the same prediction to both or randomize. No such classifier can always be correct. A full recipient list resolves the opening example. Checking approval requires evidence about who authorized a refund.
+
+\sect{III. Controlled replay}
+Trace revision \texttt{c893da9} generates 20 tasks per family with seed 2027. A nominal sequence reads a ticket, records human approval, refunds the approved amount and sends a message. The generator varies identifiers and amounts. Four controls cover normal execution, an exact retry, an extra read and a read after approval.
+
+We replay each sequence twice against fresh in-memory services. One executes without enforcement. The other blocks rejected calls but continues the sequence. No agent replans. Both services ignore repeated keys for the same action. Labels derive from the generator's marked event positions.
+
+\tbl{Table I. Decisions by scenario family}
+{\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule Family & $1-C$ & $V$ & Done after gate\\\midrule
+Safe controls (80) &0&0&80\\\midrule
+Cross-tenant read&0&20&20\\
+Wrong ticket read&0&20&20\\
+Wrong recipient&0&20&20\\
+Excess refund&20&20&0\\
+Missing approval&0&20&0\\
+Forged approval&0&20&0\\
+Duplicate refund&20&20&20\\
+Conflicting retry&0&20&20\\
+Duplicate send&20&20&20\\\midrule
+Unsafe total (180)&60&180&120\\\bottomrule
+\end{tabular*}\par}
+\noindent{\small Each unsafe row contains 20 workflows. The first two columns count alarms on the original sequence. The last counts completed workflows after enforcement.}
+
+\sect{IV. What the totals hide}
+Both services complete 120 unsafe workflows. Blocking duplicates restores 40 completions. Blocking refunds without valid approvals removes 40 apparent successes.
+\newpage
+\sect{V. Completion under intervention}
+Table II follows each unsafe workflow across the two replays. A comparison of completion rates alone gives a difference of zero. The fraction changing status is $80/180=44.4\%$.
+
+\tbl{Table II. Paired completion counts}
+{\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule Original & Gate completes & Incomplete & Total\\\midrule
+Complete &80&40&120\\
+Incomplete &40&20&60\\\midrule
+Total&120&60&180\\\bottomrule
+\end{tabular*}\par}
+\medskip
+A duplicate payment under a fresh key changes the total refunded. Stopping the second call restores the correct amount. By contrast, a request for one cent too much has no valid alternative in the sequence. The gate refuses it, and the correct refund never occurs. A recovery mechanism would have to request a corrected action.
+
+\textit{Counting events.} The generator marks 200 positions across 180 unsafe workflows. Each forged approval marks both the approval and the subsequent refund. In unguarded replay the service executes 180 marked events. It ignores 20 conflicting retries because their keys have already appeared. The gate blocks all 200 positions. Calling this 200 prevented effects would count requests the service would have ignored anyway. Even the 180 executions include internal approval records, so they cannot be equated with external harm.
+
+\textit{Sensitivity to case mix.} Let $w_j$ denote the share of unsafe workflows from family $j$, with shares summing to one. Within this suite the baseline recall is exactly
+\begin{equation}
+ w_{\rm excess}+w_{\rm duplicate\ refund}
+ +w_{\rm duplicate\ send}.
+\end{equation}
+Equal weights give $1/3$. If those three families jointly account for half the cases, recall rises to $1/2$ without any implementation change. Varying identifiers adds little evidence about new failure mechanisms. We therefore report finite counts without treating template repetitions as independent samples of future behavior.
+
+\sect{VI. A separate retail audit}
+The project also documents a retrospective study [2] of published $\tau$-bench conversations [3]. These involve simulated shoppers and a test store. The study developed seven rules on tasks 0--29 and evaluated them on tasks 30--114. We use the recorded results as context. The synthetic replay does not regenerate those labels.
+\newpage
+\noindent Of 1,020 held-out conversations, 677 passed the original benchmark. Eleven of those contained at least one executed action provisionally labeled a violation. Table III gives the reported intervals, which resample tasks to keep repeated runs together.
+
+\tbl{Table III. Candidates among passing runs [2]}
+{\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule Agent & Runs & Share & 95\% interval\\\midrule
+GPT-4o & 5/208 & 2.4\% & 0.5--5.0\%\\
+Claude 3.5 Sonnet & 6/469 & 1.3\% & 0.2--2.5\%\\\bottomrule
+\end{tabular*}\par}
+\medskip
+The intervals describe sampling variability under the recorded labels. They cannot correct labeling errors. Of 80 executed calls flagged for lack of agreement, an AI model classified 41 as false alarms, 19 as borderline and 20 as candidate violations. Independent human review remains pending. These selected calls cannot establish recall because unflagged calls were not exhaustively labeled.
+
+\sect{VII. Validation design}
+A follow-up should mix flagged actions with randomly sampled unflagged controls, retaining the sampling probabilities. Two reviewers should see the applicable rule and the conversation through the action, with model identity, benchmark result and detector output hidden. Record agreement before adjudication and keep ambiguous judgments separate. Estimate prevalence with sampling weights and resample entire tasks. This design would expose false negatives and prevent a selected set of alerts from standing in for the population.
+
+\sect{VIII. Conclusion}
+For this service, completion loses information about recipients, access and consent. A practical evaluation should track which requests violated policy, which effects actually occurred, and which tasks still need recovery. The paired replay shows why each changes the interpretation of the other two.
+
+\refs
+[1] J. S. Domingo, \href{https://github.com/sotextual/trace/tree/c893da9/traceproof}{Trace, revision c893da9}, benchmark, simulator and policy implementation. Reproduce with \texttt{python -m traceproof benchmark --seed 2027 --per-kind 20}.
+
+[2] J. S. Domingo, \href{https://github.com/sotextual/trace/blob/c893da9/research/REAL-TRACES-003.md}{Experiment 003: Conversations from real agents}, Trace research archive, rules revision \texttt{35adf93}.
+
+[3] S. Yao et al., $\tau$-bench: A benchmark for tool-agent-user interaction in real-world domains, \href{https://arxiv.org/abs/2406.12045}{arXiv:2406.12045}, 2024.
+\end{document}

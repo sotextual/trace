@@ -1,4 +1,4 @@
 *
-!pyproject.toml
 !traceproof
 **/__pycache__
+**/*.pyc
