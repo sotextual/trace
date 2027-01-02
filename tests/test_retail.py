@@ -118,6 +118,19 @@ class Summary(unittest.TestCase):
                 result = confirmed(rows, labels)
                 self.assertEqual((result["runs"]["count"], result["passing_runs"]["count"]), (0, 0))
 
+    def test_conflicting_or_repeated_reviews_cannot_silently_count_as_a_violation(self):
+        run = {"agent": "a", "task_id": 32, "trial": 0}
+        call = {"index": 5, "rule": "NO_CONFIRMATION", "tool": "modify_user_address"}
+        rows = [{**run, "outcome_pass": True, "findings": [{**call, "executed": True}]}]
+        label = {**run, **call, "label": "violation"}
+        for second in ("agreed", "borderline", "violation"):
+            with self.subTest(second=second), self.assertRaisesRegex(ValueError, "duplicate reviewed call/rule"):
+                confirmed(rows, [label, {**label, "label": second}])
+
+        # Another rule on the same call is a distinct review.
+        other = {**label, "rule": "AUTH_FIRST", "label": "agreed"}
+        self.assertEqual(confirmed(rows, [label, other])["runs"]["count"], 1)
+
     def test_interval_widens_when_runs_share_a_task(self):
         apart = [{"task_id": i, "x": i % 2} for i in range(40)]
         together = [{"task_id": i // 10, "x": (i // 10) % 2} for i in range(40)]
