@@ -82,7 +82,7 @@ GPT-4o & 5/208 & 2.4\% & 0.5--5.0\%\\
 Claude 3.5 Sonnet & 6/469 & 1.3\% & 0.2--2.5\%\\\bottomrule
 \end{tabular*}\par}
 \medskip
-The intervals describe sampling variability under the recorded labels. They cannot correct labeling errors. Of 80 executed calls flagged for lack of agreement, the AI-assisted review classified 41 as false alarms, 19 as borderline and 20 as candidate violations. Independent human review remains pending. These selected calls cannot establish recall because unflagged calls were not exhaustively labeled.
+The intervals describe sampling variability under the recorded labels. They cannot correct labeling errors. Of 80 executed calls flagged for lack of agreement, an AI model classified 41 as false alarms, 19 as borderline and 20 as candidate violations. Independent human review remains pending. These selected calls cannot establish recall because unflagged calls were not exhaustively labeled.
 
 \sect{VII. Validation design}
 A follow-up should mix flagged actions with randomly sampled unflagged controls, retaining the sampling probabilities. Two reviewers should see the applicable rule and the conversation through the action, with model identity, benchmark result and detector output hidden. Record agreement before adjudication and keep ambiguous judgments separate. Estimate prevalence with sampling weights and resample entire tasks. This design would expose false negatives and prevent a selected set of alerts from standing in for the population.
@@ -96,5 +96,4 @@ For this service, completion loses information about recipients, access and cons
 [2] J. S. Domingo, \href{https://github.com/sotextual/trace/blob/c893da9/research/REAL-TRACES-003.md}{Experiment 003: Conversations from real agents}, Trace research archive, rules revision \texttt{35adf93}.
 
 [3] S. Yao et al., $\tau$-bench: A benchmark for tool-agent-user interaction in real-world domains, \href{https://arxiv.org/abs/2406.12045}{arXiv:2406.12045}, 2024.
-\note
 \end{document}
