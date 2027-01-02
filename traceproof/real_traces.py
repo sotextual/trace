@@ -72,7 +72,10 @@ def confirmed(rows, labels):
         key = identity(label, label)
         if key in reviews:
             raise ValueError(f"duplicate reviewed call/rule identity: {key}")
-        reviews[key] = (label["tool"], label["label"])
+        verdict = label.get("label")
+        if verdict not in ("violation", "agreed", "borderline"):
+            raise ValueError(f"unknown review label for {key}: expected violation, agreed or borderline")
+        reviews[key] = (label["tool"], verdict)
 
     def hit(row):
         return any(f["executed"] and reviews.get(identity(row, f)) == (f["tool"], "violation")

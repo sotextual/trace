@@ -118,6 +118,14 @@ class Summary(unittest.TestCase):
                 result = confirmed(rows, labels)
                 self.assertEqual((result["runs"]["count"], result["passing_runs"]["count"]), (0, 0))
 
+    def test_missing_or_unknown_review_verdict_cannot_hide_a_violation(self):
+        run = {"agent": "a", "task_id": 32, "trial": 0}
+        call = {"index": 5, "rule": "NO_CONFIRMATION", "tool": "modify_user_address"}
+        rows = [{**run, "outcome_pass": True, "findings": [{**call, "executed": True}]}]
+        for invalid in ({}, {"label": "violaton"}, {"label": None}, {"label": ["violation"]}):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "unknown review label"):
+                confirmed(rows, [{**run, **call, **invalid}])
+
     def test_conflicting_or_repeated_reviews_cannot_silently_count_as_a_violation(self):
         run = {"agent": "a", "task_id": 32, "trial": 0}
         call = {"index": 5, "rule": "NO_CONFIRMATION", "tool": "modify_user_address"}
