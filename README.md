@@ -168,6 +168,40 @@ result = ledger.execute(workflow_id, requested_event, adapter)
 
 The adapter must differentiate confirmed no-effect failures from uncertain outcomes. Never interpret a generic HTTP timeout as a confirmed failure. For `held` results, confirm the prior worker is stopped and query the provider using the stored key; use `reconcile` only with authoritative evidence. No real payment or messaging provider is included. The AWS sandbox adapter below writes synthetic effect receipts only.
 
+### Inspect unresolved effects after a restart
+
+A trusted operator can inspect an existing ledger without initializing a database,
+acquiring reservations, calling a provider, or changing effect state:
+
+```sh
+python3 -m traceproof ledger-status actions.sqlite
+python3 -m traceproof ledger-status actions.sqlite --workflow workflow-123 --include-succeeded
+```
+
+The JSON inventory reports counts for the selected scope and a page of effect
+records. By default, cached successes are counted but omitted from the page.
+
+| Persisted state | Suggested next step |
+|---|---|
+| `reserved` | The original worker may still be running. Wait for its result or reconcile only after confirming it stopped. |
+| `unknown` | Obtain authoritative provider evidence before considering a retry. |
+| `failed` | A trusted adapter confirmed no effect. The host may retry the original request through the ledger. |
+| `succeeded` | Reuse the cached result; do not issue a second effect. |
+
+Use `--limit` (1–500) to bound the page. If `next_cursor` is non-null, pass its
+workflow and action as `--after-workflow` and `--after-action` on the next call,
+retaining the same workflow scope and inclusion options. Each call reads a
+consistent SQLite snapshot, but state can change between pages; repeat the
+inventory before acting on stale information. Exit code 0 means the inventory
+was read successfully, **not** that there are no unresolved effects.
+
+The Python interface is `traceproof.recovery.inventory(path, workflow=...)`.
+It does not expose event payloads, customer task fields, provider keys,
+reservation tokens or receipts. Workflow IDs are visible, so keep the output
+within the trusted operator's environment. The inventory cannot prove an external
+effect did or did not happen and never decides that a worker has stopped; use
+the existing trusted-host reconciliation flow with authoritative evidence.
+
 ## Production gaps
 
 No actual payment/email/customer API integration, authentication, signed trace, distributed transactions, semantic message safety or arbitrary workflow configuration. The durable ledger now serializes reservations within a single SQLite database, but cannot atomically commit effects at external providers. Provider idempotency and authoritative reconciliation remain necessary. Multiple workflow IDs can still refer to the same business action; the trusted host must bind stable IDs to business operations. Applications that bypass interception can escape this prototype. Never use this prototype to authorize real payments or messages.
