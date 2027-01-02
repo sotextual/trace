@@ -58,13 +58,26 @@ def load(root, agent, split):
 
 
 def confirmed(rows, labels):
-    """Rates using only findings a reader confirmed by reading the conversation.
+    """Rates using executed findings marked as violations in one review file.
 
     The agreement rule is a word list and raises false alarms, so its raw count is an upper bound
     on what it found. "borderline" findings are left out.
     """
-    real = {(x["agent"], x["task_id"], x["trial"], x["index"]) for x in labels if x["label"] == "violation"}
-    hit = lambda r: any((r["agent"], r["task_id"], r["trial"], f["index"]) in real for f in r["findings"])
+    def identity(run, finding):
+        return (run["agent"], run["task_id"], run["trial"], finding["index"], finding["rule"])
+
+    # Match the snapshot's uniqueness rule. Resolve disagreements before computing rates.
+    reviews = {}
+    for label in labels:
+        key = identity(label, label)
+        if key in reviews:
+            raise ValueError(f"duplicate reviewed call/rule identity: {key}")
+        reviews[key] = (label["tool"], label["label"])
+
+    def hit(row):
+        return any(f["executed"] and reviews.get(identity(row, f)) == (f["tool"], "violation")
+                   for f in row["findings"])
+
     return {"runs": rate(rows, hit), "passing_runs": rate([r for r in rows if r["outcome_pass"]], hit)}
 
 
@@ -99,8 +112,11 @@ def main(argv=None):
     report = {"split": a.split, "agents": {k: summarize(v) for k, v in rows.items()}}
     if a.labels:
         labels = json.loads(Path(a.labels).read_text())
-        for k, v in rows.items():
-            report["agents"][k]["confirmed_executed_violation"] = confirmed(v, labels)
+        try:
+            for k, v in rows.items():
+                report["agents"][k]["confirmed_executed_violation"] = confirmed(v, labels)
+        except ValueError as exc:
+            p.error(str(exc))
         report["labels"] = {rule: dict(sorted(Counter(x["label"] for x in labels if x["rule"] == rule).items()))
                             for rule in sorted({x["rule"] for x in labels})}
     print(json.dumps(report, indent=2))

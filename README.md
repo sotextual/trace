@@ -40,7 +40,7 @@ The unsafe example exits 1. Invalid inputs exit 2. The HTML report opens offline
 
 ```sh
 docker build -t trace .
-docker run --rm -p 8080:8080 trace
+docker run --rm -p 127.0.0.1:8080:8080 trace
 curl --data-binary @examples/cross_tenant_read.json localhost:8080/verify
 ```
 
@@ -205,3 +205,7 @@ system or a general AI safety benchmark. [AWS deployment and evidence](research/
 [Probe](https://github.com/sotextual/probe) discovers chatbot policy failures; [Shipgate](https://github.com/sotextual/shipgate) evaluates model or prompt changes before release. Trace addresses a different boundary: individual tool actions and side effects during agent execution.
 
 Independent reproductions, counterexamples and feedback from agent-framework maintainers are especially useful. Please use [GitHub issues](https://github.com/sotextual/trace/issues) with a minimal synthetic trace, expected decision and actual result; do not include customer data or credentials.
+
+[Docker quick start](DOCKER.md) · [Archive offline Docker benchmarks in AWS S3 or Google Cloud Storage](BENCHMARK-STORAGE.md)
+
+[Working paper](paper/trace.pdf) · [Results and reproduction instructions](paper/)
